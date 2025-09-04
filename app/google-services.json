@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "430844517951",
+    "project_id": "mcsp-backend",
+    "storage_bucket": "mcsp-backend.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:430844517951:android:3c2f7215492209178a228a",
+        "android_client_info": {
+          "package_name": "com.mcsp.truematch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlPN50vHuX7ihVTE0bfGa72PO0tmt8xik"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
