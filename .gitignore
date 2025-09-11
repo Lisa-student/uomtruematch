@@ -1,0 +1,73 @@
+# =========================
+# IntelliJ / Android Studio
+# =========================
+*.iml
+.idea/
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+out/
+
+# =========================
+# Gradle
+# =========================
+.gradle/
+build/
+!gradle-wrapper.jar    # keep Gradle wrapper JAR tracked
+.externalNativeBuild/
+.cxx/
+
+# Local Gradle properties (SDK path etc.)
+local.properties
+/local.properties
+
+# =========================
+# Java
+# =========================
+*.class
+*.jar
+*.war
+*.ear
+
+# =========================
+# Android
+# =========================
+# APKs / bundles
+*.apk
+*.ap_
+*.aab
+
+# Dalvik/ART
+*.dex
+*.odex
+
+# Generated files
+bin/
+gen/
+obj/
+
+# Proguard / R8
+proguard/
+
+# Lint
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+*.lint
+
+# =========================
+# OS / General
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Logs & Reports
+# =========================
+*.log
+*.xml.zip
+hs_err_pid*
