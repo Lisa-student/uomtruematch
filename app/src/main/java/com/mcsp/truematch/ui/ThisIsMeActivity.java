@@ -47,7 +47,7 @@ public class ThisIsMeActivity extends AppCompatActivity {
         tvBirthday = findViewById(R.id.tvBirthday);
         fabNext = findViewById(R.id.fabNext);
 
-        // birthday
+        // birthday selection
         tvBirthday.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
             DatePickerDialog dp = new DatePickerDialog(
