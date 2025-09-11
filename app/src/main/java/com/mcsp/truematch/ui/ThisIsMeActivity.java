@@ -47,7 +47,7 @@ public class ThisIsMeActivity extends AppCompatActivity {
         tvBirthday = findViewById(R.id.tvBirthday);
         fabNext = findViewById(R.id.fabNext);
 
-        // 点击生日 → 弹出日期选择器
+        // birthday
         tvBirthday.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
             DatePickerDialog dp = new DatePickerDialog(
