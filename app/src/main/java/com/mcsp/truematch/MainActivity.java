@@ -17,6 +17,9 @@ import com.mcsp.truematch.ui.auth.RegisterActivity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import android.os.Handler;
+import android.os.Looper;
+
 
 /**
  * 壳 Activity：只负责初始化（如 Firebase）并跳转到真正的首屏。
@@ -29,6 +32,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Initialize Firebase
         FirebaseApp.initializeApp(this);
+        //setContentView(R.layout.activity_main);// 这里显示 main 的布局
 
         // First set layout
 //        setContentView(R.layout.activity_login);

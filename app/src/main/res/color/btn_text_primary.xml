@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 按下 -->
+    <item android:state_pressed="true" android:color="#1F2A44"/> <!-- 稍深的蓝灰 -->
+    <!-- 默认 -->
+    <item android:color="#2B3A55"/> <!-- 你的参考图的深蓝灰 -->
+</selector>
