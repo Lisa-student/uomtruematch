@@ -3,6 +3,7 @@ package com.mcsp.truematch.data.remote.firebase;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class FirebaseAuthDataSource {
 
@@ -21,6 +22,10 @@ public class FirebaseAuthDataSource {
             return auth.getCurrentUser().getUid();
         }
         return null;
+    }
+
+    public FirebaseUser getCurrentUser() {
+        return auth.getCurrentUser();
     }
 
     public void logout() {

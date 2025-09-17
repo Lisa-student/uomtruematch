@@ -28,6 +28,7 @@
         <activity android:name=".ui.PhotoActivity" />
         <activity android:name=".ui.auth.RegisterActivity" />
         <activity android:name=".ui.auth.LoginActivity" />
+        <activity android:name=".ui.UserDetailsActivity" />
 
     </application>
 

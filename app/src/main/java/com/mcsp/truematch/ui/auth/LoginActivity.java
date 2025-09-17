@@ -8,9 +8,11 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseUser;
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
+import com.mcsp.truematch.ui.UserDetailsActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -30,16 +32,30 @@ public class LoginActivity extends AppCompatActivity {
 
         // Handle login
         btnLogin.setOnClickListener(v -> {
-            String email = inputEmail.getText().toString();
-            String password = inputPassword.getText().toString();
+            String email = inputEmail.getText().toString().trim();
+            String password = inputPassword.getText().toString().trim();
+
+            if (email.isEmpty()) {
+                Toast.makeText(this, "❌ Please enter your email", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (password.isEmpty()) {
+                Toast.makeText(this, "❌ Please enter your password", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             authRepository.loginUser(email, password).addOnCompleteListener(task -> {
                 if (task.isSuccessful()) {
                     Toast.makeText(this, "✅ Login successful", Toast.LENGTH_SHORT).show();
 
-                    // TODO: Navigate to profile/dashboard page
-                    // startActivity(new Intent(this, ProfileActivity.class));
-                    // finish();
+                    FirebaseUser currentUser = authRepository.getCurrentUser();
+                    if (currentUser != null) {
+                        Intent intent = new Intent(this, UserDetailsActivity.class);
+                        intent.putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid());
+                        startActivity(intent);
+                        finish();
+                    }
                 } else {
                     Toast.makeText(this, "❌ " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                 }
