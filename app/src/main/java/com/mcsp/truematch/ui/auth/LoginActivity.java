@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
+import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.ui.UserDetailsActivity;
 import com.mcsp.truematch.ui.ThisIsMeActivity;  // ✅ 别忘了导入
 
@@ -51,6 +52,8 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.makeText(this, "✅ Login successful", Toast.LENGTH_SHORT).show();
 
                     FirebaseUser currentUser = authRepository.getCurrentUser();
+                    SessionManager.setLoggedInUser(currentUser);
+                    // ! TODO: onLogout add -> SessionManager.clearSession();
                     if (currentUser != null) {
                         Intent intent = new Intent(this, UserDetailsActivity.class);
                         intent.putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid());
