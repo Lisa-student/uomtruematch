@@ -1,24 +1,29 @@
 package com.mcsp.truematch;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.widget.Button;
+//import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 
 import com.google.firebase.FirebaseApp;
-import com.mcsp.truematch.data.model.UserDto;
-import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
-import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
-import com.mcsp.truematch.data.repository.UserRepository;
+//import com.mcsp.truematch.data.model.UserDto;
+//import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
+//import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
+//import com.mcsp.truematch.data.repository.UserRepository;
+import com.mcsp.truematch.service.LocationTrackerService;
 import com.mcsp.truematch.ui.auth.LoginActivity;
-import com.mcsp.truematch.ui.auth.RegisterActivity;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import android.os.Handler;
-import android.os.Looper;
+//import com.mcsp.truematch.ui.auth.RegisterActivity;
+//
+//import java.util.ArrayList;
+//import java.util.Arrays;
+//import java.util.Date;
+//import android.os.Handler;
+//import android.os.Looper;
 
 
 /**
@@ -73,7 +78,21 @@ public class MainActivity extends AppCompatActivity {
 //            }
 //        });
 
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
 
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(new Intent(this, LocationTrackerService.class));
+            }
+
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                    }, 1);
+        }
         // Immediately open the Login screen
         startActivity(new Intent(this, LoginActivity.class));
 

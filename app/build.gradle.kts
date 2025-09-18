@@ -44,6 +44,7 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation(libs.firebase.common)
     implementation("de.hdodenhof:circleimageview:3.1.0")
     testImplementation(libs.junit)
