@@ -144,3 +144,6 @@ public class UserDetailsActivity extends AppCompatActivity {
         });
     }
 }
+// sample user
+// k.cleres@icloud.com
+// poppers1234

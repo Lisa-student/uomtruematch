@@ -3,9 +3,11 @@ package com.mcsp.truematch.ui;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,10 +20,6 @@ import com.mcsp.truematch.R;
 
 import java.util.Calendar;
 
-/**
- * "This Is Me" 页面
- * 对应布局文件：res/layout/activity_this_is_me.xml
- */
 public class ThisIsMeActivity extends AppCompatActivity {
 
     private EditText etFirstName, etLastName;
@@ -34,14 +32,12 @@ public class ThisIsMeActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_this_is_me);
 
-        // 适配系统栏
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        // 绑定控件
         etFirstName = findViewById(R.id.etFirstName);
         etLastName = findViewById(R.id.etLastName);
         tvBirthday = findViewById(R.id.tvBirthday);
@@ -56,8 +52,8 @@ public class ThisIsMeActivity extends AppCompatActivity {
                         String dd = String.format("%02d", d);
                         String MM = String.format("%02d", m + 1);
                         tvBirthday.setText(dd + "/" + MM + "/" + y);
-                        // 把默认灰色文字换成深色
-                        tvBirthday.setTextColor(0xFF111827);
+
+                        tvBirthday.setTextColor(0xFF111827); // 改颜色表示已选择
                     },
                     c.get(Calendar.YEAR),
                     c.get(Calendar.MONTH),
@@ -66,8 +62,26 @@ public class ThisIsMeActivity extends AppCompatActivity {
             dp.show();
         });
 
-        // 下一步 → 跳转到 GenderActivity
+        // Navigate to NextPage GenderActivity with validation
         fabNext.setOnClickListener(v -> {
+            String firstName = etFirstName.getText().toString().trim();
+            String lastName = etLastName.getText().toString().trim();
+            String birthday = tvBirthday.getText().toString().trim();
+
+            if (TextUtils.isEmpty(firstName)) {
+                Toast.makeText(this, "Please enter your first name", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (TextUtils.isEmpty(lastName)) {
+                Toast.makeText(this, "Please enter your last name", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (TextUtils.isEmpty(birthday) || birthday.equals("Select your birthday")) {
+                Toast.makeText(this, "Please select your birthday", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Can only go to next page if all fields(first name, last name, birthday) are filled in
             Intent i = new Intent(ThisIsMeActivity.this,
                     com.mcsp.truematch.ui.GenderActivity.class);
             startActivity(i);

@@ -19,7 +19,7 @@ public class PhotoActivity extends AppCompatActivity {
     private ImageView imgPreview, iconUpload;
     private Uri selectedUri = null;
 
-    // 打开系统选择器：只选图片
+    // Select photo from local album
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
@@ -40,14 +40,13 @@ public class PhotoActivity extends AppCompatActivity {
         iconUpload = findViewById(R.id.iconUpload);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
-        // 如果全局已有图片，直接显示（返回修改时很好用）
 
 
         card.setOnClickListener(v -> pickImage.launch("image/*"));
 
         fab.setOnClickListener(v -> {
             if (selectedUri == null) {
-                Toast.makeText(this, "请选择一张照片", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Please upload a profile photo", Toast.LENGTH_SHORT).show();
                 return;
             }
             // 存到全局仓库
