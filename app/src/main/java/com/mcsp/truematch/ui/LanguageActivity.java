@@ -17,7 +17,7 @@ import android.content.Intent;
 
 public class LanguageActivity extends AppCompatActivity {
 
-    private static final int STEP = 6;   // 当前是第 6 页
+    private static final int STEP = 4;   // 当前是第 4 页
     private static final int TOTAL = 6;  // 总共有 6 页
 
     @Override

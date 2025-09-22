@@ -16,8 +16,8 @@ import android.content.Intent;
 
 public class TagsActivity extends AppCompatActivity {
 
-    private static final int STEP = 7;   // 第 7 步
-    private static final int TOTAL = 7;  // 总共 7 页（根据你项目情况修改）
+    private static final int STEP = 5;   // 第 5 步
+    private static final int TOTAL = 6;  // 总共 6 页（根据你项目情况修改）
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

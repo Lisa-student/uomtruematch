@@ -19,8 +19,8 @@ import com.mcsp.truematch.R;
 public class RegisterFinalActivity extends AppCompatActivity {
 
     // 按你的总页数来：如果这是最后一页，就把 STEP=TOTAL
-    private static final int STEP = 8;   // 第 8 步（举例）
-    private static final int TOTAL = 8;  // 总 8 步（举例；和项目保持一致即可）
+    private static final int STEP = 6;   // 第 6 步（举例）
+    private static final int TOTAL = 6;  // 总 6 步（举例；和项目保持一致即可）
 
     private EditText etPhone, etPassword;
 
