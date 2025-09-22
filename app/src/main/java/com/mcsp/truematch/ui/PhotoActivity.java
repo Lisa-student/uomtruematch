@@ -1,8 +1,12 @@
 package com.mcsp.truematch.ui;
 
+import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -16,17 +20,22 @@ import com.mcsp.truematch.R;
 
 public class PhotoActivity extends AppCompatActivity {
 
+    private static final int STEP = 3;   // 第 3 页（Gender 是第 2 页）
+    private static final int TOTAL = 6;  // 总页数，需与其它页保持一致
+
     private ImageView imgPreview, iconUpload;
     private Uri selectedUri = null;
 
-    // Select photo from local album
+    // 选图
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
                     selectedUri = uri;
-                    iconUpload.setVisibility(android.view.View.GONE);
-                    imgPreview.setVisibility(android.view.View.VISIBLE);
-                    imgPreview.setImageURI(uri);
+                    if (iconUpload != null) iconUpload.setVisibility(View.GONE);
+                    if (imgPreview != null) {
+                        imgPreview.setVisibility(View.VISIBLE);
+                        imgPreview.setImageURI(uri);
+                    }
                 }
             });
 
@@ -40,7 +49,34 @@ public class PhotoActivity extends AppCompatActivity {
         iconUpload = findViewById(R.id.iconUpload);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
+        // ====== 进度条动画：把粉点移动到第 STEP 步 ======
+        final View dot  = findViewById(R.id.progressDot);
+        final View line = findViewById(R.id.progressLine);
 
+        if (dot != null && line != null && TOTAL > 1) {
+            line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override public void onGlobalLayout() {
+                    line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
+                    float endFraction = (float) (STEP - 1) / (TOTAL - 1); // 映射到 [0,1]
+                    float startX = line.getX();
+                    float endX   = line.getX() + endFraction * line.getWidth();
+
+                    // 初始把点摆到横线起点（点的中心对齐线的起点）
+                    dot.setX(startX - dot.getWidth() * 0.5f);
+
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(
+                            dot, "x",
+                            dot.getX(),
+                            endX - dot.getWidth() * 0.5f
+                    );
+                    anim.setDuration(700);
+                    anim.setInterpolator(new AccelerateDecelerateInterpolator());
+                    anim.start();
+                }
+            });
+        }
+        // ====== /进度条动画 ======
 
         card.setOnClickListener(v -> pickImage.launch("image/*"));
 
@@ -49,14 +85,10 @@ public class PhotoActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please upload a profile photo", Toast.LENGTH_SHORT).show();
                 return;
             }
-            // 存到全局仓库
+            // TODO: 在这里把 selectedUri 存到全局/仓库
 
-            // 跳到下一页（LanguageActivity，若还没建，请先注释掉）
-            //try {
-               // startActivity(new Intent(this, LanguageActivity.class));
-            //} catch (Exception e) {
-            //    Toast.makeText(this, "：LanguageActivity", Toast.LENGTH_SHORT).show();
-            //}
+            // 跳下一页（若下一页还没建先注释掉）
+             startActivity(new Intent(this, LanguageActivity.class));
         });
     }
 }
