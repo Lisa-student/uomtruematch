@@ -19,12 +19,15 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.mcsp.truematch.R;
 
 import java.util.Calendar;
+import java.util.Date;
 
 public class ThisIsMeActivity extends AppCompatActivity {
 
     private EditText etFirstName, etLastName;
     private TextView tvBirthday;
     private FloatingActionButton fabNext;
+
+    private Date selectedBirthDate = null; // 保存选中的生日
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,8 +55,12 @@ public class ThisIsMeActivity extends AppCompatActivity {
                         String dd = String.format("%02d", d);
                         String MM = String.format("%02d", m + 1);
                         tvBirthday.setText(dd + "/" + MM + "/" + y);
-
                         tvBirthday.setTextColor(0xFF111827); // 改颜色表示已选择
+
+                        // 保存 Date 对象
+                        Calendar picked = Calendar.getInstance();
+                        picked.set(y, m, d, 0, 0, 0);
+                        selectedBirthDate = picked.getTime();
                     },
                     c.get(Calendar.YEAR),
                     c.get(Calendar.MONTH),
@@ -76,14 +83,19 @@ public class ThisIsMeActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please enter your last name", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (TextUtils.isEmpty(birthday) || birthday.equals("Select your birthday")) {
+            if (selectedBirthDate == null || birthday.equals("Select your birthday")) {
                 Toast.makeText(this, "Please select your birthday", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // Can only go to next page if all fields(first name, last name, birthday) are filled in
-            Intent i = new Intent(ThisIsMeActivity.this,
-                    com.mcsp.truematch.ui.GenderActivity.class);
+            // —— 把数据存入 RegistrationData 并传递给下一页 ——
+            RegistrationData data = new RegistrationData();
+            data.firstName = firstName;
+            data.lastName = lastName;
+            data.birthDate = selectedBirthDate;
+
+            Intent i = new Intent(ThisIsMeActivity.this, GenderActivity.class);
+            i.putExtra("reg", data); // 关键
             startActivity(i);
         });
     }

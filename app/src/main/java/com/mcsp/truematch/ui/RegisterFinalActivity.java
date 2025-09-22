@@ -2,6 +2,7 @@ package com.mcsp.truematch.ui;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
@@ -11,45 +12,61 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.mcsp.truematch.R;
+import com.mcsp.truematch.data.model.UserDto;
+import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
+import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
+import com.mcsp.truematch.data.repository.UserRepository;
+import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 public class RegisterFinalActivity extends AppCompatActivity {
 
-    // 按你的总页数来：如果这是最后一页，就把 STEP=TOTAL
-    private static final int STEP = 6;   // 第 6 步（举例）
-    private static final int TOTAL = 6;  // 总 6 步（举例；和项目保持一致即可）
+    private static final int STEP = 6;   // 最后一页
+    private static final int TOTAL = 6;
 
-    private EditText etPhone, etPassword;
+    private EditText etEmail, etPassword;
+    private FloatingActionButton fab;
+
+    private RegistrationData reg;            // 前面页面传下来的注册数据
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private UserRepository userRepo;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register_final);
 
-        etPhone    = findViewById(R.id.etPhone);
+        // 接收聚合数据
+        reg = (RegistrationData) getIntent().getSerializableExtra("reg");
+        if (reg == null) reg = new RegistrationData();
+
+        userRepo = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
+
+        etEmail    = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        FloatingActionButton fab = findViewById(R.id.fabNext);
+        fab        = findViewById(R.id.fabNext);
 
         fab.setOnClickListener(v -> onSubmit());
 
-        // 顶部进度点移动到最后一步
+        // 顶部进度点动画
         final View dot  = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    float endFraction = (float) (STEP - 1) / (TOTAL - 1); // 0~1
+                    float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
                     float endX   = line.getX() + endFraction * line.getWidth();
                     dot.setX(startX - dot.getWidth() * 0.5f);
                     ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x",
-                            dot.getX(),
-                            endX - dot.getWidth() * 0.5f
+                            dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f
                     );
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -60,18 +77,18 @@ public class RegisterFinalActivity extends AppCompatActivity {
     }
 
     private void onSubmit() {
-        String phone = etPhone.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
         String pass  = etPassword.getText().toString().trim();
 
-        // —— 必填校验 ——
-        if (TextUtils.isEmpty(phone)) {
-            etPhone.setError("Phone is required");
-            etPhone.requestFocus();
+        // —— 校验 ——
+        if (TextUtils.isEmpty(email)) {
+            etEmail.setError("Email is required");
+            etEmail.requestFocus();
             return;
         }
-        if (!Patterns.PHONE.matcher(phone).matches()) {
-            etPhone.setError("Invalid phone format");
-            etPhone.requestFocus();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Invalid email format");
+            etEmail.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(pass)) {
@@ -85,11 +102,76 @@ public class RegisterFinalActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO: 这里把 phone、password 保存/注册（例如：Firebase Auth 或你自己的后端）
-        Toast.makeText(this, "Registering...", Toast.LENGTH_SHORT).show();
+        // 把本页数据写进 reg
+        reg.email = email;
+        reg.password = pass;
 
-        // TODO: 注册成功后跳到主页或登录页
-        // startActivity(new Intent(this, HomeActivity.class));
-        // finish();
+        setLoading(true);
+
+        // Firebase 注册
+        auth.createUserWithEmailAndPassword(email, pass).addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                setLoading(false);
+                Toast.makeText(this, "Sign up failed: " +
+                        (task.getException() != null ? task.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            FirebaseUser fbUser = auth.getCurrentUser();
+            if (fbUser == null) {
+                setLoading(false);
+                Toast.makeText(this, "Sign up OK but no current user", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            // 组装 UserDto
+            UserDto dto = new UserDto();
+            dto.setUserID(fbUser.getUid());              // Firebase UID
+            dto.setFirstName(reg.firstName);
+            dto.setLastName(reg.lastName);
+            dto.setBirthDate(reg.birthDate);
+            dto.setGender(reg.gender);
+            dto.setLanguages(new java.util.ArrayList<>(reg.languages));// ✅ 用 ArrayList<>
+            dto.setEmail(reg.email);
+            if (reg.tags != null && !reg.tags.trim().isEmpty()) {
+                dto.setBiography(reg.tags.trim());
+            }
+
+            // 有头像：先传 Storage；否则直接存 Firestore
+            if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
+                userRepo.uploadProfileImage(dto, Uri.parse(reg.photoUri))
+                        .addOnCompleteListener(t -> {
+                            if (!t.isSuccessful()) {
+                                setLoading(false);
+                                Toast.makeText(this, "Save profile image failed", Toast.LENGTH_LONG).show();
+                            } else {
+                                onAllSaved();
+                            }
+                        });
+            } else {
+                userRepo.createUser(dto).addOnCompleteListener(t -> {
+                    if (!t.isSuccessful()) {
+                        setLoading(false);
+                        Toast.makeText(this, "Save user failed", Toast.LENGTH_LONG).show();
+                    } else {
+                        onAllSaved();
+                    }
+                });
+            }
+        });
+    }
+
+    private void onAllSaved() {
+        setLoading(false);
+        Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
+        Intent i = new Intent(this, DiscoveryActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(i);
+        finish();
+    }
+
+    private void setLoading(boolean loading) {
+        fab.setEnabled(!loading);
+        fab.setAlpha(loading ? 0.4f : 1f);
     }
 }

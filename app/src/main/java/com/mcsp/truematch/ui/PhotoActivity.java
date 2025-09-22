@@ -20,11 +20,13 @@ import com.mcsp.truematch.R;
 
 public class PhotoActivity extends AppCompatActivity {
 
-    private static final int STEP = 3;   // 第 3 页（Gender 是第 2 页）
-    private static final int TOTAL = 6;  // 总页数，需与其它页保持一致
+    private static final int STEP = 3;   // 第 3 页
+    private static final int TOTAL = 6;  // 总页数
 
     private ImageView imgPreview, iconUpload;
     private Uri selectedUri = null;
+
+    private RegistrationData reg; // ← 接收并传递的注册数据
 
     // 选图
     private final ActivityResultLauncher<String> pickImage =
@@ -44,31 +46,38 @@ public class PhotoActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_photo);
 
+        // 1) 接收上页数据
+        reg = (RegistrationData) getIntent().getSerializableExtra("reg");
+        if (reg == null) reg = new RegistrationData();
+
         FrameLayout card = findViewById(R.id.cardPick);
         imgPreview = findViewById(R.id.imgPreview);
         iconUpload = findViewById(R.id.iconUpload);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
-        // ====== 进度条动画：把粉点移动到第 STEP 步 ======
+        // 如果之前已经选过图，自动恢复预览
+        if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
+            selectedUri = Uri.parse(reg.photoUri);
+            iconUpload.setVisibility(View.GONE);
+            imgPreview.setVisibility(View.VISIBLE);
+            imgPreview.setImageURI(selectedUri);
+        }
+
+        // 2) 顶部进度条动画
         final View dot  = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
-
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
 
-                    float endFraction = (float) (STEP - 1) / (TOTAL - 1); // 映射到 [0,1]
+                    float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
                     float endX   = line.getX() + endFraction * line.getWidth();
 
-                    // 初始把点摆到横线起点（点的中心对齐线的起点）
                     dot.setX(startX - dot.getWidth() * 0.5f);
-
                     ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x",
-                            dot.getX(),
-                            endX - dot.getWidth() * 0.5f
+                            dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f
                     );
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -76,19 +85,21 @@ public class PhotoActivity extends AppCompatActivity {
                 }
             });
         }
-        // ====== /进度条动画 ======
 
+        // 3) 选图
         card.setOnClickListener(v -> pickImage.launch("image/*"));
 
+        // 4) 下一步：要求必须选图；把 URI 写回 reg，并传给下一页
         fab.setOnClickListener(v -> {
             if (selectedUri == null) {
                 Toast.makeText(this, "Please upload a profile photo", Toast.LENGTH_SHORT).show();
                 return;
             }
-            // TODO: 在这里把 selectedUri 存到全局/仓库
+            reg.photoUri = selectedUri.toString();
 
-            // 跳下一页（若下一页还没建先注释掉）
-             startActivity(new Intent(this, LanguageActivity.class));
+            Intent i = new Intent(this, LanguageActivity.class);
+            i.putExtra("reg", reg);
+            startActivity(i);
         });
     }
 }

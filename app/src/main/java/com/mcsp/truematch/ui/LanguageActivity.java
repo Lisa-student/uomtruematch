@@ -1,58 +1,82 @@
 package com.mcsp.truematch.ui;
 
 import android.animation.ObjectAnimator;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.mcsp.truematch.R;
-import android.content.Intent;
+
+import java.util.Arrays;
 
 public class LanguageActivity extends AppCompatActivity {
 
     private static final int STEP = 4;   // 当前是第 4 页
     private static final int TOTAL = 6;  // 总共有 6 页
 
+    private RegistrationData reg;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_language);
 
-        AutoCompleteTextView etLanguage  = findViewById(R.id.etLanguage);
-        AutoCompleteTextView etEthnicity = findViewById(R.id.etEthnicity);
-        FloatingActionButton fab         = findViewById(R.id.fabNext);
+        // 接收聚合数据
+        reg = (RegistrationData) getIntent().getSerializableExtra("reg");
+        if (reg == null) reg = new RegistrationData();
 
-        // 下拉数据
-        String[] languages  = {"Chinese", "Spanish", "Indian", "German"};
-        String[] ethnicities = {"Asian", "African", "European", "Latino"};
+        AutoCompleteTextView etLanguage   = findViewById(R.id.etLanguage);
+        Button btnAddLanguage             = findViewById(R.id.btnAddLanguage);
+        TextView tvSelected               = findViewById(R.id.tvSelectedLanguages);
+        FloatingActionButton fab          = findViewById(R.id.fabNext);
+
+        // 下拉数据（你可以扩充）
+        String[] languages = {
+                "Chinese", "English", "Spanish", "Hindi", "Arabic", "French",
+                "German", "Japanese", "Korean", "Russian", "Portuguese",
+                "Italian", "Turkish", "Vietnamese", "Thai", "Indonesian"
+        };
 
         ArrayAdapter<String> langAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_dropdown_item_1line, languages);
         etLanguage.setAdapter(langAdapter);
 
-        ArrayAdapter<String> ethAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, ethnicities);
-        etEthnicity.setAdapter(ethAdapter);
+        // 点击输入框时展开下拉
+        etLanguage.setOnClickListener(v -> etLanguage.showDropDown());
 
-        // FAB 点击：允许空值继续
+        // 添加语言按钮
+        btnAddLanguage.setOnClickListener(v -> {
+            String lang = etLanguage.getText().toString().trim();
+            if (!lang.isEmpty()) {
+                if (!reg.languages.contains(lang)) {
+                    reg.languages.add(lang);
+                    tvSelected.setText("Selected: " + Arrays.toString(reg.languages.toArray()));
+                    Toast.makeText(this, "Added: " + lang, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Already added: " + lang, Toast.LENGTH_SHORT).show();
+                }
+                etLanguage.setText(""); // 清空输入框
+            }
+        });
+
+        // 下一步按钮
         fab.setOnClickListener(v -> {
-            String language  = etLanguage.getText().toString().trim();
-            String ethnicity = etEthnicity.getText().toString().trim();
-
-            Toast.makeText(this,
-                    "Language: " + (language.isEmpty() ? "(none)" : language)
-                            + " | Ethnicity: " + (ethnicity.isEmpty() ? "(none)" : ethnicity),
-                    Toast.LENGTH_SHORT).show();
-
-            // TODO: 跳到下一页
-             startActivity(new Intent(this, TagsActivity.class));
+            if (reg.languages.isEmpty()) {
+                Toast.makeText(this, "No languages selected, continuing...", Toast.LENGTH_SHORT).show();
+            }
+            Intent intent = new Intent(this, TagsActivity.class);
+            intent.putExtra("reg", reg);
+            startActivity(intent);
         });
 
         // 进度点动画
