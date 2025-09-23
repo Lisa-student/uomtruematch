@@ -15,6 +15,8 @@ import com.google.firebase.FirebaseApp;
 //import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 //import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 //import com.mcsp.truematch.data.repository.UserRepository;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreSettings;
 import com.mcsp.truematch.service.LocationTrackerService;
 import com.mcsp.truematch.ui.auth.LoginActivity;
 //import com.mcsp.truematch.ui.auth.RegisterActivity;
@@ -37,6 +39,12 @@ public class MainActivity extends AppCompatActivity {
 
         // Initialize Firebase
         FirebaseApp.initializeApp(this);
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+        FirebaseFirestoreSettings settings = new FirebaseFirestoreSettings.Builder()
+                .setPersistenceEnabled(false) // 🔥 disables offline cache
+                .build();
+        firestore.setFirestoreSettings(settings);
+
         //setContentView(R.layout.activity_main);// 这里显示 main 的布局
 
         // First set layout

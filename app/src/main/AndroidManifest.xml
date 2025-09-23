@@ -40,6 +40,10 @@
         <activity android:name=".ui.LanguageActivity" />
         <activity android:name=".ui.TagsActivity" />
         <activity android:name=".ui.RegisterFinalActivity" />
+        <activity android:name=".ui.discovery.DiscoveryActivity" />
+        <activity android:name=".ui.chats.ChatActivity" />
+        <activity android:name=".ui.chats.ChatListActivity" />
+
 
 
 

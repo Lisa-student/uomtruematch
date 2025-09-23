@@ -21,14 +21,6 @@ public class UserRepository {
         return firestore.saveUser(user);
     }
 
-    public Task<Void> uploadProfileImage(UserDto user, Uri imageUri) {
-        return storage.uploadProfileImage(user.getUserID(), imageUri).continueWithTask(task -> {
-            Uri downloadUri = task.getResult();
-            user.setProfileImageUrl(downloadUri.toString());
-            return firestore.saveUser(user); // Update Firestore with image URL
-        });
-    }
-
     public Task<UserDto> getUser(String userId) {
         return firestore.getUser(userId).continueWith(task -> {
             if (task.isSuccessful() && task.getResult() != null) {

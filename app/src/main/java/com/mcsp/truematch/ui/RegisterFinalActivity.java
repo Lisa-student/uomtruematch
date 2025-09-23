@@ -2,9 +2,12 @@ package com.mcsp.truematch.ui;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Patterns;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -24,6 +27,9 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 public class RegisterFinalActivity extends AppCompatActivity {
 
@@ -137,34 +143,48 @@ public class RegisterFinalActivity extends AppCompatActivity {
                 dto.setBiography(reg.tags.trim());
             }
 
-            // 有头像：先传 Storage；否则直接存 Firestore
+            // TODO Implement where needed - This is how you get the picture from the firebase
+//            byte[] decoded = Base64.decode(user.getProfilePictureBase64(), Base64.DEFAULT);
+//            Bitmap bmp = BitmapFactory.decodeByteArray(decoded, 0, decoded.length);
+//            imageView.setImageBitmap(bmp);
+
             if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
-                userRepo.uploadProfileImage(dto, Uri.parse(reg.photoUri))
-                        .addOnCompleteListener(t -> {
-                            if (!t.isSuccessful()) {
-                                setLoading(false);
-                                Toast.makeText(this, "Save profile image failed", Toast.LENGTH_LONG).show();
-                            } else {
-                                onAllSaved();
-                            }
-                        });
-            } else {
-                userRepo.createUser(dto).addOnCompleteListener(t -> {
-                    if (!t.isSuccessful()) {
-                        setLoading(false);
-                        Toast.makeText(this, "Save user failed", Toast.LENGTH_LONG).show();
-                    } else {
-                        onAllSaved();
-                    }
-                });
+                try {
+                    // Convert the URI to a Bitmap
+                    Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), Uri.parse(reg.photoUri));
+
+                    // Compress and encode as Base64
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
+                    byte[] imageBytes = baos.toByteArray();
+                    String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
+
+                    // Save into user dto
+                    dto.setProfilePictureBase64(base64Image);
+
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    Toast.makeText(this, "Failed to process image", Toast.LENGTH_LONG).show();
+                }
             }
+
+            // Save user (with or without image)
+            userRepo.createUser(dto).addOnCompleteListener(t -> {
+                if (!t.isSuccessful()) {
+                    setLoading(false);
+                    Toast.makeText(this, "Save user failed", Toast.LENGTH_LONG).show();
+                } else {
+                    onAllSaved();
+                }
+            });
+
         });
     }
 
     private void onAllSaved() {
         setLoading(false);
         Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
-        Intent i = new Intent(this, DiscoveryActivity.class);
+        Intent i = new Intent(this, ThisIsMeActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
         finish();

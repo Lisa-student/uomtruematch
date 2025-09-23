@@ -11,13 +11,13 @@ public class UserDto {
     private String lastName;
     private Date birthDate;
     private String gender;
-    private String profileImageUrl;
+    private String profilePictureBase64;
     private ArrayList<String> languages;
     private String biography;
 
     public UserDto() {}
 
-    public UserDto(String userID, String email, String firstName, String lastName, String gender, String biography, ArrayList<String> languages, Date birthDate, String profileImageUrl) {
+    public UserDto(String userID, String email, String firstName, String lastName, String gender, String biography, ArrayList<String> languages, Date birthDate, String profilePictureBase64) {
         this.userID = userID;
         this.email = email;
         this.firstName = firstName;
@@ -26,7 +26,7 @@ public class UserDto {
         this.biography = biography;
         this.languages = languages;
         this.birthDate = birthDate;
-        this.profileImageUrl = profileImageUrl;
+        this.profilePictureBase64 = profilePictureBase64;
     }
 
     public String getUserID() { return userID; }
@@ -53,9 +53,13 @@ public class UserDto {
     public Date getBirthDate() { return birthDate; }
     public void setBirthDate(Date birthDate) { this.birthDate = birthDate; }
 
-    public String getProfileImageUrl() { return profileImageUrl; }
-    public void setProfileImageUrl(String profileImageUrl) { this.profileImageUrl = profileImageUrl; }
+    public String getProfilePictureBase64() {
+        return profilePictureBase64;
+    }
 
+    public void setProfilePictureBase64(String profilePictureBase64) {
+        this.profilePictureBase64 = profilePictureBase64;
+    }
 
 
 }

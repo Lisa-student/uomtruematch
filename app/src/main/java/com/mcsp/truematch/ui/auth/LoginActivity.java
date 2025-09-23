@@ -15,6 +15,10 @@ import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.ui.UserDetailsActivity;
 import com.mcsp.truematch.ui.ThisIsMeActivity;  // ✅ 别忘了导入
+import com.mcsp.truematch.ui.chats.ChatActivity;
+import com.mcsp.truematch.ui.chats.ChatListActivity;
+import com.mcsp.truematch.ui.chats.ChatListAdapter;
+import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -55,7 +59,8 @@ public class LoginActivity extends AppCompatActivity {
                     SessionManager.setLoggedInUser(currentUser);
                     // ! TODO: onLogout add -> SessionManager.clearSession();
                     if (currentUser != null) {
-                        Intent intent = new Intent(this, UserDetailsActivity.class);
+                        // Was before UserDetailsActivity
+                        Intent intent = new Intent(this, ChatListActivity.class);
                         intent.putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid());
                         startActivity(intent);
                         finish();
