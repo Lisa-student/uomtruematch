@@ -47,6 +47,12 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation(libs.firebase.common)
     implementation("de.hdodenhof:circleimageview:3.1.0")
+//    implementation(libs.work.runtime)
+    implementation("androidx.work:work-runtime:2.9.0")
+    implementation("com.google.guava:guava:32.1.3-android")
+
+//    implementation(libs.work.runtime)
+//    implementation(libs.guava)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

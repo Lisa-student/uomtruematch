@@ -67,8 +67,8 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
         }
 
         void bind(ChatThread thread, OnChatClickListener listener) {
-            tvName.setText(thread.getOtherUserName() != null
-                    ? thread.getOtherUserName()
+            tvName.setText(thread.getReceiverUserName() != null
+                    ? thread.getReceiverUserName()
                     : "Unknown User");
 
             tvLastMessage.setText(thread.getLastMessage());

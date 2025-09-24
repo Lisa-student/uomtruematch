@@ -5,8 +5,8 @@ import java.util.List;
 
 public class ChatThread {
     private List<String> participants;
-    private String otherUserId;
-    private String otherUserName;
+    private String receiverUserId;
+    private String receiverUserName;
     private String lastMessage;
     private Timestamp lastTimestamp;
 
@@ -31,11 +31,11 @@ public class ChatThread {
     public Timestamp getLastTimestamp() { return lastTimestamp; }
     public void setLastTimestamp(Timestamp lastTimestamp) { this.lastTimestamp = lastTimestamp; }
 
-    public String getOtherUserName() { return otherUserName; }
-    public void setOtherUserName(String otherUserName) { this.otherUserName = otherUserName; }
+    public String getReceiverUserName() { return receiverUserName; }
+    public void setReceiverUserName(String receiverUserName) { this.receiverUserName = receiverUserName; }
 
-    public String getOtherUserId() { return otherUserId; }
-    public void setOtherUserId(String otherUserName) { this.otherUserId = otherUserId; }
+    public String getReceiverUserId() { return receiverUserId; }
+    public void setReceiverUserId(String otherUserName) { this.receiverUserId = receiverUserId; }
 
     public String getUnreadBy() { return unreadBy; }
     public void setUnreadBy(String unreadBy) { this.unreadBy = unreadBy; }
