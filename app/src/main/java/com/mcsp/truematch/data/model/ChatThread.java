@@ -10,12 +10,15 @@ public class ChatThread {
     private String lastMessage;
     private Timestamp lastTimestamp;
 
+    private String unreadBy;
+
     public ChatThread() {}
 
-    public ChatThread(List<String> participants, String lastMessage, Timestamp lastTimestamp) {
+    public ChatThread(List<String> participants, String lastMessage, Timestamp lastTimestamp, String unreadBy) {
         this.participants = participants;
         this.lastMessage = lastMessage;
         this.lastTimestamp = lastTimestamp;
+        this.unreadBy = unreadBy;
     }
 
     // getters & setters
@@ -33,5 +36,8 @@ public class ChatThread {
 
     public String getOtherUserId() { return otherUserId; }
     public void setOtherUserId(String otherUserName) { this.otherUserId = otherUserId; }
+
+    public String getUnreadBy() { return unreadBy; }
+    public void setUnreadBy(String unreadBy) { this.unreadBy = unreadBy; }
 
 }

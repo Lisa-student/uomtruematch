@@ -64,11 +64,14 @@ public class ChatActivity extends AppCompatActivity {
             recyclerView.scrollToPosition(msgs.size() - 1);
         });
 
+        String chatId = chatRepository.getChatId(currentUserId, otherUserId);
+        chatRepository.markChatAsRead(chatId);
+
         // Handle sending
         btnSend.setOnClickListener(v -> {
             String text = inputMessage.getText().toString().trim();
             if (!text.isEmpty()) {
-                chatRepository.sendMessage(currentUserId, otherUserId, text);
+                chatRepository.checkAndSendMessage(currentUserId, otherUserId, text);
                 inputMessage.setText("");
             }
         });

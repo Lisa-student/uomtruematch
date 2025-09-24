@@ -1,19 +1,18 @@
 package com.mcsp.truematch.data.repository;
 
 import android.util.Log;
+import android.widget.Toast;
 
-import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
-import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
-import com.mcsp.truematch.data.model.ChatDto;
 import com.mcsp.truematch.data.model.ChatThread;
 import com.mcsp.truematch.data.model.MessageDto;
+import com.mcsp.truematch.ui.chats.ChatActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,12 +20,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 public class ChatRepository {
     private final FirebaseFirestore firestore = FirebaseFirestore.getInstance();
 
-    private String getChatId(String uid1, String uid2) {
+    public String getChatId(String uid1, String uid2) {
         return (uid1.compareTo(uid2) < 0) ? uid1 + "_" + uid2 : uid2 + "_" + uid1;
     }
 
@@ -44,31 +42,54 @@ public class ChatRepository {
                 .addSnapshotListener(listener);
     }
 
-    public void sendMessage(String currentUserId, String otherUserId, String text) {
+    public void checkAndSendMessage(String currentUserId, String otherUserId, String text) {
         String chatId = getChatId(currentUserId, otherUserId);
+        DocumentReference chatRef = firestore.collection("chats").document(chatId);
 
-        MessageDto msg = new MessageDto(
-                currentUserId,
-                text,
-                "text",
-                Timestamp.now()
-        );
+        chatRef.collection("messages")
+                .orderBy("timestamp", Query.Direction.ASCENDING)
+                .limit(2)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (querySnapshot.isEmpty()) {
+                        // ✅ No messages yet → allow first message
+                        sendMessage(chatRef, currentUserId, otherUserId, text);
+                    } else if (querySnapshot.size() == 1) {
+                        MessageDto firstMsg = querySnapshot.getDocuments()
+                                .get(0)
+                                .toObject(MessageDto.class);
+
+                        if (firstMsg != null && firstMsg.getSenderId().equals(currentUserId)) {
+                            // ❌ Same sender already sent first message → block
+                            System.out.println("⚠️ User tried to send multiple first messages before reply.");
+                        } else {
+                            // ✅ First message is from other user → allow reply
+                            sendMessage(chatRef, currentUserId, otherUserId, text);
+                        }
+                    } else {
+                        // ✅ Already more than 1 message → normal chatting allowed
+                        sendMessage(chatRef, currentUserId, otherUserId, text);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    System.out.println("❌ Failed to check first-message rule: " + e.getMessage());
+                });
+    }
+
+    public void sendMessage(DocumentReference chatRef, String senderId, String otherUserId, String text) {
+        MessageDto msg = new MessageDto(senderId, text, "text", Timestamp.now());
 
         // Save message
-        firestore.collection("chats")
-                .document(chatId)
-                .collection("messages")
-                .add(msg);
+        chatRef.collection("messages").add(msg);
 
         // Update chat root doc
         Map<String, Object> chatData = new HashMap<>();
         chatData.put("lastMessage", text);
         chatData.put("lastTimestamp", Timestamp.now());
-        chatData.put("participants", Arrays.asList(currentUserId, otherUserId));
+        chatData.put("participants", Arrays.asList(senderId, otherUserId));
+        chatData.put("unreadBy", otherUserId);
 
-        firestore.collection("chats")
-                .document(chatId)
-                .set(chatData, SetOptions.merge());
+        chatRef.set(chatData, SetOptions.merge());
     }
 
     // AFTER ✅ in ChatRepository
@@ -155,6 +176,12 @@ public class ChatRepository {
                         }
                     }
                 });
+    }
+
+    public void markChatAsRead(String chatId) {
+        firestore.collection("chats")
+                .document(chatId)
+                .update("unreadBy", null);
     }
 
     private String getOtherUserId(List<String> participants) {

@@ -1,5 +1,7 @@
 package com.mcsp.truematch.ui.chats;
 
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.ChatThread;
+import com.mcsp.truematch.data.repository.SessionManager;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -76,6 +79,14 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
                 tvTime.setText(time);
             } else {
                 tvTime.setText("");
+            }
+
+            if (thread.getUnreadBy() != null && thread.getUnreadBy().equals(SessionManager.getLoggedInUser().getUid())) {
+                tvName.setTypeface(null, Typeface.BOLD); // bold for unread
+                tvName.setTextColor(Color.BLUE);
+            } else {
+                tvName.setTypeface(null, Typeface.NORMAL);
+                tvName.setTextColor(Color.BLACK);
             }
 
             itemView.setOnClickListener(v -> listener.onChatClick(thread));
