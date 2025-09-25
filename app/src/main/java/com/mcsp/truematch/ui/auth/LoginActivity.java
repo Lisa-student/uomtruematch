@@ -60,7 +60,7 @@ public class LoginActivity extends AppCompatActivity {
                     // ! TODO: onLogout add -> SessionManager.clearSession();
                     if (currentUser != null) {
                         // Was before UserDetailsActivity
-                        Intent intent = new Intent(this, ChatListActivity.class);
+                        Intent intent = new Intent(this, UserDetailsActivity.class);
                         intent.putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid());
                         startActivity(intent);
                         finish();
