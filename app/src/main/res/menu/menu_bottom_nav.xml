@@ -1,0 +1,28 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_dates"
+        android:icon="@drawable/ic_calendar_24"
+        android:title="Dates" />
+
+    <item
+        android:id="@+id/nav_likes"
+        android:icon="@drawable/ic_favorite_24"
+        android:title="Likes" />
+
+    <item
+        android:id="@+id/nav_discovery"
+        android:icon="@drawable/ic_explore_24"
+        android:title="Discover" />
+
+    <item
+        android:id="@+id/nav_chats"
+        android:icon="@drawable/ic_chat_24"
+        android:title="Chats" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_person_24"
+        android:title="Profile" />
+
+</menu>

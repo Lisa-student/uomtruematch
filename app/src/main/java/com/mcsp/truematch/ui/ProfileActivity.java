@@ -25,7 +25,7 @@ import java.util.Locale;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
-public class UserDetailsActivity extends AppCompatActivity {
+public class ProfileActivity extends AppCompatActivity {
 
     public static final String EXTRA_USER_ID = "extra_user_id";
     private AuthRepository authRepository;
@@ -34,7 +34,7 @@ public class UserDetailsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_user_details);
+        setContentView(R.layout.activity_profile);
 
         authRepository = new AuthRepository(new FirebaseAuthDataSource());
         userRepository = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());

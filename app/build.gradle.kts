@@ -56,4 +56,11 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+
+    // Glide image loading library dependency.
+    // "glide" is the main library that provides easy image loading/caching.
+    // "compiler" is the annotation processor needed for generating helper classes (e.g. GlideApp).
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
+
 }

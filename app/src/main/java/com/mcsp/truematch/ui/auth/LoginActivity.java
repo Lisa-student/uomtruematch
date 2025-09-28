@@ -13,12 +13,9 @@ import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
-import com.mcsp.truematch.ui.UserDetailsActivity;
 import com.mcsp.truematch.ui.ThisIsMeActivity;  // ✅ 别忘了导入
-import com.mcsp.truematch.ui.chats.ChatActivity;
-import com.mcsp.truematch.ui.chats.ChatListActivity;
-import com.mcsp.truematch.ui.chats.ChatListAdapter;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
+
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -59,12 +56,11 @@ public class LoginActivity extends AppCompatActivity {
                     SessionManager.setLoggedInUser(currentUser);
                     // ! TODO: onLogout add -> SessionManager.clearSession();
                     if (currentUser != null) {
-                        // Was before UserDetailsActivity
-                        Intent intent = new Intent(this, UserDetailsActivity.class);
-                        intent.putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid());
+                        Intent intent = new Intent(this, DiscoveryActivity.class);
                         startActivity(intent);
                         finish();
                     }
+
                 } else {
                     Toast.makeText(this, "❌ " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                 }

@@ -3,4 +3,15 @@
     <string name="register">Register</string>
     <string name="login">Login</string>
     <string name="no_account_register_here">No account? Register here</string>
+    <!-- 发现页 -->
+    <string name="discovery_title">Discovery</string>
+    <string name="previous">Previous user</string>
+    <string name="next">Next user</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_dates">Dates</string>
+    <string name="nav_likes">Likes</string>
+    <string name="nav_discovery">Discovery</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_profile">Profile</string>
 </resources>
