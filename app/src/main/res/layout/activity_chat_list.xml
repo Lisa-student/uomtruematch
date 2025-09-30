@@ -62,7 +62,7 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             android:clipToPadding="false"
             android:paddingEnd="8dp"
-            app:orientation="horizontal"/>
+            android:orientation="horizontal"/>12
     </LinearLayout>
 
     <!-- “Message” 小标题 -->
