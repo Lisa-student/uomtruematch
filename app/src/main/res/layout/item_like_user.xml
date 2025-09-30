@@ -1,0 +1,17 @@
+<!-- res/layout/item_like_user.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="82dp"
+    android:layout_height="match_parent"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:gravity="center">
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/imgAvatar"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="@drawable/ic_avatar_placeholder"
+        android:contentDescription="@string/app_name"
+        app:civ_border_color="#A6B4FF"
+        app:civ_border_width="2dp"/>
+</LinearLayout>
