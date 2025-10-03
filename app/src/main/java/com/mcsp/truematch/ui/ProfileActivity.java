@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 import de.hdodenhof.circleimageview.CircleImageView;
+import androidx.activity.OnBackPressedCallback;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -41,6 +42,12 @@ public class ProfileActivity extends AppCompatActivity {
 
         // UI Elements
         ImageButton btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
+        // （可选）系统返回手势同样 finish
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { finish(); }
+        });
         CircleImageView profileImage = findViewById(R.id.profileImage);
         ImageView uploadButton = findViewById(R.id.uploadButton);
         TextView textName = findViewById(R.id.textName);
@@ -142,7 +149,9 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+
     }
+
 }
 // sample user
 // k.cleres@icloud.com

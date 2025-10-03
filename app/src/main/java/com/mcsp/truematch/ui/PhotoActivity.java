@@ -20,15 +20,15 @@ import com.mcsp.truematch.R;
 
 public class PhotoActivity extends AppCompatActivity {
 
-    private static final int STEP = 3;   // 第 3 页
-    private static final int TOTAL = 6;  // 总页数
+    private static final int STEP = 3;
+    private static final int TOTAL = 6;
 
     private ImageView imgPreview, iconUpload;
     private Uri selectedUri = null;
 
-    private RegistrationData reg; // ← 接收并传递的注册数据
+    private RegistrationData reg;
 
-    // 选图
+
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
@@ -46,7 +46,7 @@ public class PhotoActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_photo);
 
-        // 1) 接收上页数据
+
         reg = (RegistrationData) getIntent().getSerializableExtra("reg");
         if (reg == null) reg = new RegistrationData();
 
@@ -55,7 +55,7 @@ public class PhotoActivity extends AppCompatActivity {
         iconUpload = findViewById(R.id.iconUpload);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
-        // 如果之前已经选过图，自动恢复预览
+
         if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
             selectedUri = Uri.parse(reg.photoUri);
             iconUpload.setVisibility(View.GONE);
@@ -63,7 +63,7 @@ public class PhotoActivity extends AppCompatActivity {
             imgPreview.setImageURI(selectedUri);
         }
 
-        // 2) 顶部进度条动画
+
         final View dot  = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
@@ -86,10 +86,10 @@ public class PhotoActivity extends AppCompatActivity {
             });
         }
 
-        // 3) 选图
+
         card.setOnClickListener(v -> pickImage.launch("image/*"));
 
-        // 4) 下一步：要求必须选图；把 URI 写回 reg，并传给下一页
+
         fab.setOnClickListener(v -> {
             if (selectedUri == null) {
                 Toast.makeText(this, "Please upload a profile photo", Toast.LENGTH_SHORT).show();

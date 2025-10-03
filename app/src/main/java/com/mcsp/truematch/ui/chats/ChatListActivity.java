@@ -25,8 +25,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 
 import com.mcsp.truematch.data.model.UserDto;
+import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
-// import com.mcsp.truematch.ui.profile.ProfileActivity; // 若存在再解开
 
 import java.util.Collections;
 import java.util.List;
@@ -177,11 +177,10 @@ public class ChatListActivity extends AppCompatActivity {
             } else if (id == R.id.nav_chats) {
                 // 当前页，什么都不做
                 return true;
-                // 如果你已有 ProfileActivity，再解开下面代码即可
-                // } else if (id == R.id.nav_profile) {
-                //     startActivity(new Intent(this, com.mcsp.truematch.ui.profile.ProfileActivity.class));
-                //     overridePendingTransition(0, 0);
-                //     return true;
+                } else if (id == R.id.nav_profile) {
+                     startActivity(new Intent(this, com.mcsp.truematch.ui.ProfileActivity.class));
+                     overridePendingTransition(0, 0);
+                     return true;
             }
             return false;
         });

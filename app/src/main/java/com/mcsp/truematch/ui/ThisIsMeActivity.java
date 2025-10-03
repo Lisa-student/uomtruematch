@@ -27,7 +27,7 @@ public class ThisIsMeActivity extends AppCompatActivity {
     private TextView tvBirthday;
     private FloatingActionButton fabNext;
 
-    private Date selectedBirthDate = null; // 保存选中的生日
+    private Date selectedBirthDate = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,7 +57,7 @@ public class ThisIsMeActivity extends AppCompatActivity {
                         tvBirthday.setText(dd + "/" + MM + "/" + y);
                         tvBirthday.setTextColor(0xFF111827); // 改颜色表示已选择
 
-                        // 保存 Date 对象
+
                         Calendar picked = Calendar.getInstance();
                         picked.set(y, m, d, 0, 0, 0);
                         selectedBirthDate = picked.getTime();
@@ -88,15 +88,19 @@ public class ThisIsMeActivity extends AppCompatActivity {
                 return;
             }
 
-            // —— 把数据存入 RegistrationData 并传递给下一页 ——
+
             RegistrationData data = new RegistrationData();
             data.firstName = firstName;
             data.lastName = lastName;
             data.birthDate = selectedBirthDate;
 
             Intent i = new Intent(ThisIsMeActivity.this, GenderActivity.class);
-            i.putExtra("reg", data); // 关键
+            i.putExtra("reg", data);
             startActivity(i);
         });
     }
 }
+
+
+//k.cleres@icloud.com
+//poppers1234

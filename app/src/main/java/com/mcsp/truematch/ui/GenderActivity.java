@@ -16,8 +16,8 @@ import com.mcsp.truematch.R;
 
 public class GenderActivity extends AppCompatActivity {
 
-    private static final int STEP = 2;   // 第 2 页
-    private static final int TOTAL = 6;  // 总 6 页（按你当前流程）
+    private static final int STEP = 2;
+    private static final int TOTAL = 6;
 
     private RegistrationData reg;
 
@@ -32,11 +32,11 @@ public class GenderActivity extends AppCompatActivity {
         RadioButton rbOthers = findViewById(R.id.rbOthers);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
-        // —— 接收上页传来的注册数据容器 —— //
+
         reg = (RegistrationData) getIntent().getSerializableExtra("reg");
         if (reg == null) reg = new RegistrationData();
 
-        // 如果之前选过性别，自动恢复勾选
+
         if (reg.gender != null) {
             switch (reg.gender) {
                 case "Male":   rbMale.setChecked(true);   break;
@@ -45,7 +45,7 @@ public class GenderActivity extends AppCompatActivity {
             }
         }
 
-        // —— 顶部进度点动画 —— //
+
         final View dot  = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
@@ -66,7 +66,7 @@ public class GenderActivity extends AppCompatActivity {
             });
         }
 
-        // —— 下一步 —— //
+
         fab.setOnClickListener(v -> {
             int checkedId = rg.getCheckedRadioButtonId();
             if (checkedId == -1) {
@@ -77,7 +77,7 @@ public class GenderActivity extends AppCompatActivity {
                     : checkedId == R.id.rbFemale ? "Female"
                     : "Others";
 
-            // 写回容器并带去下一页
+
             reg.gender = gender;
 
             Intent i = new Intent(this, PhotoActivity.class);
