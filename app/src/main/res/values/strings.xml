@@ -12,6 +12,7 @@
     <string name="nav_dates">Dates</string>
     <string name="nav_likes">Likes</string>
     <string name="nav_discovery">Discovery</string>
+    <string name="heart">heart</string>
     <string name="nav_chats">Chats</string>
     <string name="nav_profile">Profile</string>
 </resources>

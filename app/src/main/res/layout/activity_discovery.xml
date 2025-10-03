@@ -11,7 +11,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- 标题 -->
         <TextView
             android:id="@+id/title"
             android:text="@string/discovery_title"
@@ -21,7 +20,6 @@
             android:layout_height="wrap_content"
             android:paddingBottom="8dp"/>
 
-        <!-- 头像容器 -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -32,9 +30,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_profile_placeholder"/>
+                android:src="@drawable/ic_profile_placeholder" />
 
-            <!-- 左右切换按钮 -->
             <ImageButton
                 android:id="@+id/btnPrevious"
                 style="?attr/borderlessButtonStyle"
@@ -57,7 +54,6 @@
 
         </FrameLayout>
 
-        <!-- 姓名 + 年龄 -->
         <TextView
             android:id="@+id/textName"
             android:text="Alex, 25"
@@ -67,7 +63,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"/>
 
-        <!-- 描述 -->
         <TextView
             android:id="@+id/textDescription"
             android:layout_width="match_parent"
@@ -76,7 +71,6 @@
             android:visibility="gone"
             android:lineSpacingExtra="2dp"/>
 
-        <!-- 标签 RecyclerView -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/tagsRecyclerView"
             android:layout_width="match_parent"
@@ -91,17 +85,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:menu="@menu/menu_bottom_nav"/>
+        app:menu="@menu/menu_bottom_nav"
+        app:labelVisibilityMode="labeled" />
 
-    <!-- 喜欢按钮 -->
+    <!-- 喜欢按钮：锚定在 bottomNavigation 上方的右侧，留足底部间距，避免覆盖 Profile -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabLike"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
         app:srcCompat="@drawable/ic_heart_filled_24"
         app:backgroundTint="@color/design_default_color_secondary"
+        android:contentDescription="@string/heart"
+
         app:layout_anchor="@id/bottomNavigation"
-        app:layout_anchorGravity="top|end"/>
+        app:layout_anchorGravity="top|end"
+
+        android:layout_marginEnd="16dp"
+        android:translationY="-64dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

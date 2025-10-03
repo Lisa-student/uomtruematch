@@ -9,49 +9,39 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.mcsp.truematch.R;
+import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.repository.ChatRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
-
-import java.util.ArrayList;
-
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FieldPath;
-
-import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 
 public class ChatListActivity extends AppCompatActivity {
 
     private ChatListAdapter adapter;
     private ChatRepository chatRepository;
     private String currentUserId;
-    // 顶部 Like list 相关
+
     private RecyclerView rvLikeList;
     private LikeListAdapter likeAdapter;
-    private ListenerRegistration likeReg; // 记得 onDestroy 里 remove()
+    private ListenerRegistration likeReg;
 
     private FirebaseFirestore db;
     private FirebaseUser me;
 
-
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        setContentView(R.layout.activity_chat_list);
-        Toast.makeText(this, "ChatList onCreate()", Toast.LENGTH_SHORT).show();
 
         setContentView(R.layout.activity_chat_list);
 
@@ -62,32 +52,17 @@ public class ChatListActivity extends AppCompatActivity {
         rvLikeList.setLayoutManager(
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         likeAdapter = new LikeListAdapter(user -> {
-            // 点击头像要做什么由你决定：
-            // 1) 打开聊天
-            // Intent it = new Intent(this, ChatActivity.class);
-            // it.putExtra("peerId", user.getUid());
-            // startActivity(it);
-
-            // 2) 或者打开资料页
-            // Intent it = new Intent(this, UserDetailsActivity.class);
-            // it.putExtra(UserDetailsActivity.EXTRA_USER_ID, user.getUid());
-            // startActivity(it);
+            // 这里按需处理点击“被我点赞的人”的头像
         });
         rvLikeList.setAdapter(likeAdapter);
 
-        // 监听 Like list 数据
         listenMyLikes();
-
-        // 如果你想在聊天列表页也放底栏（推荐一致性）
         attachBottomNavIfAny();
-
 
         currentUserId = SessionManager.getLoggedInUser().getUid();
 
         RecyclerView recycler = findViewById(R.id.rvThreads);
-
         recycler.setLayoutManager(new LinearLayoutManager(this));
-
         adapter = new ChatListAdapter(new ArrayList<>(), thread -> {
             String otherUserId = getOtherUserId(thread.getParticipants());
             Intent intent = new Intent(this, ChatActivity.class);
@@ -97,24 +72,19 @@ public class ChatListActivity extends AppCompatActivity {
         recycler.setAdapter(adapter);
 
         chatRepository = new ChatRepository();
-
         chatRepository.listenForChatThreads(currentUserId, (threads, e) -> {
             adapter.setThreads(threads);
         });
     }
 
-    private String getOtherUserId(java.util.List<String> participants) {
-        for (String id : participants) {
-            if (!id.equals(currentUserId)) return id;
-        }
+    private String getOtherUserId(List<String> participants) {
+        for (String id : participants) if (!id.equals(currentUserId)) return id;
         return "";
     }
 
-    // 顶部 Like list 监听（展示“我喜欢的人”）
     private void listenMyLikes() {
         if (me == null) return;
 
-        // 避免重复注册监听
         if (likeReg != null) {
             likeReg.remove();
             likeReg = null;
@@ -123,18 +93,12 @@ public class ChatListActivity extends AppCompatActivity {
         likeReg = db.collection("likes")
                 .whereEqualTo("likerId", me.getUid())
                 .addSnapshotListener((snap, e) -> {
-                    if (e != null || snap == null) {
-                        // 这里可选加个日志/Toast
-                        return;
-                    }
+                    if (e != null || snap == null) return;
 
-                    // 收集我点赞过的用户 ID（去重）
                     List<String> likedIds = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         String id = d.getString("likedUserId");
-                        if (id != null && !likedIds.contains(id)) {
-                            likedIds.add(id);
-                        }
+                        if (id != null && !likedIds.contains(id)) likedIds.add(id);
                     }
 
                     if (likedIds.isEmpty()) {
@@ -142,10 +106,7 @@ public class ChatListActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Firestore whereIn 最多 10 个，demo 先取前 10 个
                     List<String> batch = likedIds.size() > 10 ? likedIds.subList(0, 10) : likedIds;
-
-                    // 用 userID 字段查（不是文档 id），匹配你的 UserDto
                     db.collection("users")
                             .whereIn("userID", batch)
                             .get()
@@ -160,39 +121,38 @@ public class ChatListActivity extends AppCompatActivity {
                 });
     }
 
-
-    // 底部导航（本页高亮 Chats；Discovery 能跳转；Profile 可选）
     private void attachBottomNavIfAny() {
         BottomNavigationView nav = findViewById(R.id.bottomNav);
-        if (nav == null) return; // 如果布局里没有 bottomNav，直接返回
+        if (nav == null) return;
 
-        nav.setSelectedItemId(R.id.nav_chats); // 当前页高亮
+        nav.setSelectedItemId(R.id.nav_chats);
 
         nav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_discovery) {
-                startActivity(new Intent(this, com.mcsp.truematch.ui.discovery.DiscoveryActivity.class));
+                startActivity(new Intent(this, DiscoveryActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_chats) {
-                // 当前页，什么都不做
+                return true; // 当前页
+            } else if (id == R.id.nav_profile) {
+                startActivity(new Intent(this, ProfileActivity.class));
+                overridePendingTransition(0, 0);
                 return true;
-                } else if (id == R.id.nav_profile) {
-                     startActivity(new Intent(this, com.mcsp.truematch.ui.ProfileActivity.class));
-                     overridePendingTransition(0, 0);
-                     return true;
+            } else if (id == R.id.nav_dates || id == R.id.nav_likes) {
+                Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
+                return true;
             }
             return false;
         });
-    }
 
+        // 防止重复点击重新启动当前页
+        nav.setOnItemReselectedListener(item -> { /* no-op */ });
+    }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         if (likeReg != null) likeReg.remove();
     }
-
-
-
 }

@@ -27,6 +27,7 @@ import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.UserRepository;
+import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
 
 import java.util.ArrayList;
@@ -90,30 +91,29 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
+        bottomNavigation.setSelectedItemId(R.id.nav_discovery);
+
         bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_dates) {
-                Toast.makeText(this, "Dates feature coming soon", Toast.LENGTH_SHORT).show();
-                return true;
-            } else if (id == R.id.nav_likes) {
-                Toast.makeText(this, "Likes feature coming soon", Toast.LENGTH_SHORT).show();
+            if (id == R.id.nav_dates || id == R.id.nav_likes) {
+                Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
                 return true;
             } else if (id == R.id.nav_discovery) {
-                return true;
+                return true; // 当前页
             } else if (id == R.id.nav_chats) {
                 startActivity(new Intent(this, ChatListActivity.class));
+                overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_profile) {
-                FirebaseUser currentUser = auth.getCurrentUser();
-                if (currentUser != null) {
-                    startActivity(new Intent(this, UserDetailsActivity.class)
-                            .putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUid()));
-                }
+                // ✅ 改成进入“我的资料”页，而不是 UserDetailsActivity
+                startActivity(new Intent(this, ProfileActivity.class));
+                overridePendingTransition(0, 0);
                 return true;
             }
             return false;
         });
-        bottomNavigation.setSelectedItemId(R.id.nav_discovery);
+
+        bottomNavigation.setOnItemReselectedListener(item -> { /* no-op */ });
     }
 
     private void setupClickListeners() {
@@ -182,25 +182,18 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     private void displayCurrentUser() {
-        if (userList.isEmpty() || currentUserIndex >= userList.size()) {
-            return;
-        }
+        if (userList.isEmpty() || currentUserIndex >= userList.size()) return;
+
         UserDto user = userList.get(currentUserIndex);
 
-        // 姓名 + 年龄
         String displayName = !TextUtils.isEmpty(user.getFirstName()) ? user.getFirstName() : "Unknown";
-        if (!TextUtils.isEmpty(user.getLastName())) {
-            displayName += " " + user.getLastName();
-        }
+        if (!TextUtils.isEmpty(user.getLastName())) displayName += " " + user.getLastName();
 
         String ageText = "";
         Date bd = getBirthDate(user.getBirthDate());
-        if (bd != null) {
-            ageText = ", " + calculateAge(bd);
-        }
+        if (bd != null) ageText = ", " + calculateAge(bd);
         textName.setText(displayName + ageText);
 
-        // 描述
         if (!TextUtils.isEmpty(user.getBiography())) {
             textDescription.setText(user.getBiography());
             textDescription.setVisibility(View.VISIBLE);
@@ -208,7 +201,6 @@ public class DiscoveryActivity extends AppCompatActivity {
             textDescription.setVisibility(View.GONE);
         }
 
-        // 语言标签
         if (user.getLanguages() != null && !user.getLanguages().isEmpty()) {
             tagsAdapter.setTags(user.getLanguages());
             tagsRecyclerView.setVisibility(View.VISIBLE);
@@ -216,7 +208,6 @@ public class DiscoveryActivity extends AppCompatActivity {
             tagsRecyclerView.setVisibility(View.GONE);
         }
 
-        // 头像：用 Glide 加载 Base64
         if (!TextUtils.isEmpty(user.getProfilePictureBase64())) {
             String base64DataUri = "data:image/jpeg;base64," + user.getProfilePictureBase64();
             Glide.with(this)
@@ -249,9 +240,8 @@ public class DiscoveryActivity extends AppCompatActivity {
 
     private void likeCurrentUser() {
         FirebaseUser currentUser = auth.getCurrentUser();
-        if (currentUser == null || userList.isEmpty() || currentUserIndex >= userList.size()) {
-            return;
-        }
+        if (currentUser == null || userList.isEmpty() || currentUserIndex >= userList.size()) return;
+
         UserDto likedUser = userList.get(currentUserIndex);
         String currentUserId = currentUser.getUid();
         String likedUserId = likedUser.getUserID();
