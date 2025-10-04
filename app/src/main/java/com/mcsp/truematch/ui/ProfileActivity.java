@@ -26,6 +26,7 @@ import java.util.Locale;
 import de.hdodenhof.circleimageview.CircleImageView;
 import androidx.activity.OnBackPressedCallback;
 
+
 public class ProfileActivity extends AppCompatActivity {
 
     public static final String EXTRA_USER_ID = "extra_user_id";
@@ -148,6 +149,8 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+
+
 
     }
 

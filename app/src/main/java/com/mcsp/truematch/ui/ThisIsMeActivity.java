@@ -100,7 +100,3 @@ public class ThisIsMeActivity extends AppCompatActivity {
         });
     }
 }
-
-
-//k.cleres@icloud.com
-//poppers1234

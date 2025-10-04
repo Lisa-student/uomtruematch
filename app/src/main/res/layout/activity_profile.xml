@@ -391,7 +391,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_marginStart="18dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="48dp"
         android:layout_gravity="start|top"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="Go back"
