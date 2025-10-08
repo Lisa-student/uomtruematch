@@ -118,21 +118,15 @@ public class DiscoveryActivity extends AppCompatActivity {
 
     private void setupClickListeners() {
         btnPrevious.setOnClickListener(v -> {
-            if (currentUserIndex > 0) {
-                currentUserIndex--;
-                displayCurrentUser();
-            } else {
-                Toast.makeText(this, "This is the first user", Toast.LENGTH_SHORT).show();
-            }
+            if (userList.isEmpty()) return;
+            currentUserIndex = (currentUserIndex - 1 + userList.size()) % userList.size();
+            displayCurrentUser();
         });
 
         btnNext.setOnClickListener(v -> {
-            if (currentUserIndex < userList.size() - 1) {
-                currentUserIndex++;
-                displayCurrentUser();
-            } else {
-                Toast.makeText(this, "No more users", Toast.LENGTH_SHORT).show();
-            }
+            if (userList.isEmpty()) return;
+            currentUserIndex = (currentUserIndex + 1) % userList.size();
+            displayCurrentUser();
         });
 
         profileImage.setOnClickListener(v -> {
@@ -150,24 +144,40 @@ public class DiscoveryActivity extends AppCompatActivity {
         });
     }
 
+
     private void loadUsers() {
-        FirebaseUser currentUser = auth.getCurrentUser();
-        if (currentUser == null) {
+        FirebaseUser me = auth.getCurrentUser();
+        if (me == null) {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
             return;
         }
-        String currentUserId = currentUser.getUid();
+
+        String myUid = me.getUid();
 
         FirebaseFirestore.getInstance().collection("users")
                 .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+                .addOnSuccessListener(snaps -> {
                     userList.clear();
-                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        UserDto user = document.toObject(UserDto.class);
-                        if (user.getUserID() != null && !user.getUserID().equals(currentUserId)) {
-                            userList.add(user);
-                        }
+
+                    for (QueryDocumentSnapshot doc : snaps) {
+                        // ✅ 以文档ID为准（= Firebase Auth UID）
+                        String uid = doc.getId();
+
+                        // ✅ 过滤掉自己
+                        if (TextUtils.equals(uid, myUid)) continue;
+
+                        // ✅ 转成对象并回填 userID，后续跳转/like用
+                        UserDto user = doc.toObject(UserDto.class);
+                        if (user == null) user = new UserDto();
+                        user.setUserID(uid);
+
+                        userList.add(user);
                     }
+
+                    // 可选：打散顺序
+                    // Collections.shuffle(userList);
+
+                    Log.d(TAG, "Loaded users (excl. me): " + userList.size());
                     if (!userList.isEmpty()) {
                         currentUserIndex = 0;
                         displayCurrentUser();
@@ -180,6 +190,7 @@ public class DiscoveryActivity extends AppCompatActivity {
                     Toast.makeText(this, "Error loading users: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
+
 
     private void displayCurrentUser() {
         if (userList.isEmpty() || currentUserIndex >= userList.size()) return;
@@ -219,8 +230,8 @@ public class DiscoveryActivity extends AppCompatActivity {
             profileImage.setImageResource(R.drawable.ic_profile_placeholder);
         }
 
-        btnPrevious.setEnabled(currentUserIndex > 0);
-        btnNext.setEnabled(currentUserIndex < userList.size() - 1);
+        //btnPrevious.setEnabled(currentUserIndex > 0);
+        //btnNext.setEnabled(currentUserIndex < userList.size() - 1);
     }
 
     private Date getBirthDate(Object raw) {

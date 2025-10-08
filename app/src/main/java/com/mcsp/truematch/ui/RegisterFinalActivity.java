@@ -169,6 +169,7 @@ public class RegisterFinalActivity extends AppCompatActivity {
             }
 
             // Save user (with or without image)
+            /*
             userRepo.createUser(dto).addOnCompleteListener(t -> {
                 if (!t.isSuccessful()) {
                     setLoading(false);
@@ -177,6 +178,18 @@ public class RegisterFinalActivity extends AppCompatActivity {
                     onAllSaved();
                 }
             });
+            */
+            // Save user (with or without image)  —— 用 UID 作为文档ID
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(fbUser.getUid()) // ✅ 关键：强制 users/{uid}
+                    .set(dto, com.google.firebase.firestore.SetOptions.merge())
+                    .addOnSuccessListener(unused -> onAllSaved())
+                    .addOnFailureListener(e -> {
+                        setLoading(false);
+                        Toast.makeText(this, "Save user failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+
 
         });
     }

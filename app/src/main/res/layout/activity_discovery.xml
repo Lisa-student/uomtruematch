@@ -20,48 +20,88 @@
             android:layout_height="wrap_content"
             android:paddingBottom="8dp"/>
 
-        <FrameLayout
+        <!-- 上半部：头像 + 左右切换 + 右下角 ❤️ -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/photoContainer"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="425dp"
+            android:layout_weight="0">
 
+            <!-- 头像：正方形，左右各留 48dp，整体略偏上 -->
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/profileImage"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="48dp"
+                android:layout_marginEnd="48dp"
+                android:contentDescription="@null"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_profile_placeholder" />
-
+                android:src="@drawable/ic_profile_placeholder"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.30" />
+            <!-- 左右切换按钮：与头像垂直居中 -->
+            <!-- 左侧按钮：向屏幕外平移 20dp（数值可调） -->
             <ImageButton
                 android:id="@+id/btnPrevious"
                 style="?attr/borderlessButtonStyle"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_vertical|start"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/previous"
-                android:src="@drawable/ic_chevron_left_24"/>
+                android:src="@drawable/ic_chevron_left_24"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/profileImage"
+                app:layout_constraintBottom_toBottomOf="@id/profileImage"
+                android:translationX="-20dp" />   <!-- 负数 = 向左探出 -->
 
+            <!-- 右侧按钮：向外平移（正数 = 向右探出） -->
             <ImageButton
                 android:id="@+id/btnNext"
                 style="?attr/borderlessButtonStyle"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_vertical|end"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/next"
-                android:src="@drawable/ic_chevron_right_24"/>
+                android:src="@drawable/ic_chevron_right_24"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/profileImage"
+                app:layout_constraintBottom_toBottomOf="@id/profileImage"
+                android:translationX="20dp" />
 
-        </FrameLayout>
+            <!-- 右下角 ❤️：在这个区域的右下角，离底部/右侧 12dp -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabLike"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/heart"
+                app:backgroundTint="@color/design_default_color_secondary"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:srcCompat="@drawable/ic_heart_filled_24" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <!-- 下半部：姓名 + 标签（线性排布，不需要约束） -->
         <TextView
             android:id="@+id/textName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="Alex, 25"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tagsRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="98dp"
+            android:layout_marginTop="8dp"
+            android:overScrollMode="never"/>
 
         <TextView
             android:id="@+id/textDescription"
@@ -70,16 +110,9 @@
             android:layout_marginTop="8dp"
             android:visibility="gone"
             android:lineSpacingExtra="2dp"/>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tagsRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:overScrollMode="never"/>
     </LinearLayout>
 
-    <!-- 底部导航栏 -->
+    <!-- 底部导航 -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
@@ -87,20 +120,4 @@
         android:layout_gravity="bottom"
         app:menu="@menu/menu_bottom_nav"
         app:labelVisibilityMode="labeled" />
-
-    <!-- 喜欢按钮：锚定在 bottomNavigation 上方的右侧，留足底部间距，避免覆盖 Profile -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabLike"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_heart_filled_24"
-        app:backgroundTint="@color/design_default_color_secondary"
-        android:contentDescription="@string/heart"
-
-        app:layout_anchor="@id/bottomNavigation"
-        app:layout_anchorGravity="top|end"
-
-        android:layout_marginEnd="16dp"
-        android:translationY="-64dp" />
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
