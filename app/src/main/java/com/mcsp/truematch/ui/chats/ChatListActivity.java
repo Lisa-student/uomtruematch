@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -23,8 +24,11 @@ import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ChatListActivity extends AppCompatActivity {
 
@@ -48,12 +52,13 @@ public class ChatListActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         me = FirebaseAuth.getInstance().getCurrentUser();
 
+        // 顶部 Like 横向列表
         rvLikeList = findViewById(R.id.rvLikeList);
         rvLikeList.setLayoutManager(
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        likeAdapter = new LikeListAdapter(user -> {
-            // 这里按需处理点击“被我点赞的人”的头像
-        });
+
+        // ✅ 点击头像：若已存在聊天线程则直进；否则先创建再进
+        likeAdapter = new LikeListAdapter(user -> openOrCreateThreadAndChat(user.getUserID()));
         rvLikeList.setAdapter(likeAdapter);
 
         listenMyLikes();
@@ -61,6 +66,7 @@ public class ChatListActivity extends AppCompatActivity {
 
         currentUserId = SessionManager.getLoggedInUser().getUid();
 
+        // 下方聊天线程列表
         RecyclerView recycler = findViewById(R.id.rvThreads);
         recycler.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ChatListAdapter(new ArrayList<>(), thread -> {
@@ -75,6 +81,56 @@ public class ChatListActivity extends AppCompatActivity {
         chatRepository.listenForChatThreads(currentUserId, (threads, e) -> {
             adapter.setThreads(threads);
         });
+    }
+
+    // —— 关键方法：打开或创建线程后进入聊天 ——
+    private void openOrCreateThreadAndChat(String otherUid) {
+        if (me == null || otherUid == null || otherUid.isEmpty()) {
+            Toast.makeText(this, "Invalid user", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String myUid = me.getUid();
+
+        // 先找是否已有线程（包含我）
+        db.collection("chats")
+                .whereArrayContains("participants", myUid)
+                .get()
+                .addOnSuccessListener(snaps -> {
+                    String existingId = null;
+                    for (DocumentSnapshot d : snaps) {
+                        List<String> ps = (List<String>) d.get("participants");
+                        if (ps != null && ps.contains(otherUid)) {
+                            existingId = d.getId();
+                            break;
+                        }
+                    }
+
+                    if (existingId != null) {
+                        // 已有线程，直接进入聊天页
+                        goChat(otherUid);
+                    } else {
+                        // 没有则创建一个简单线程（后端不能改时，最小可用模型）
+                        Map<String, Object> thread = new HashMap<>();
+                        thread.put("participants", Arrays.asList(myUid, otherUid));
+                        thread.put("lastMessage", "");
+                        thread.put("lastTimestamp", Timestamp.now());
+                        thread.put("unreadBy", otherUid); // 默认对方未读
+
+                        db.collection("chats")
+                                .add(thread)
+                                .addOnSuccessListener(doc -> goChat(otherUid))
+                                .addOnFailureListener(e ->
+                                        Toast.makeText(this, "Create chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Open chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void goChat(String otherUid) {
+        Intent i = new Intent(this, ChatActivity.class);
+        i.putExtra("receiverId", otherUid);
+        startActivity(i);
     }
 
     private String getOtherUserId(List<String> participants) {
@@ -146,7 +202,6 @@ public class ChatListActivity extends AppCompatActivity {
             return false;
         });
 
-        // 防止重复点击重新启动当前页
         nav.setOnItemReselectedListener(item -> { /* no-op */ });
     }
 
