@@ -9,6 +9,18 @@
     <!-- Required for foreground services starting with Android 14+ -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Usage Stats Permission (for SocialMediaUsageService) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Foreground Service Permission -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="true"
@@ -44,12 +56,24 @@
         <activity android:name=".ui.chats.ChatActivity" />
         <activity android:name=".ui.chats.ChatListActivity" />
 
+        <service
+            android:name=".service.LocationTrackerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
+        <service
+            android:name=".service.SocialsTrackerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
+        <service
+            android:name=".service.SleepTrackerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
-        <service android:name=".service.LocationTrackerService"
-                 android:foregroundServiceType="location"
-                 android:exported="false"/>
 
     </application>
 
