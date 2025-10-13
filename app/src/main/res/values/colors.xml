@@ -2,4 +2,5 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="purple_500">#6750A4</color> <!-- 或用 #6200EE 也行 -->
 </resources>

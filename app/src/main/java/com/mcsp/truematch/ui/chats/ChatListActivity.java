@@ -22,6 +22,7 @@ import com.mcsp.truematch.data.repository.ChatRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
+import com.mcsp.truematch.ui.likes.LikeListActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -195,7 +196,13 @@ public class ChatListActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ProfileActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
-            } else if (id == R.id.nav_dates || id == R.id.nav_likes) {
+            } else if (id == R.id.nav_likes) {
+                // ✅ 跳转到你刚实现的 LikeListActivity
+                startActivity(new Intent(this, LikeListActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
+
+            } else if (id == R.id.nav_dates ) {
                 Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
                 return true;
             }

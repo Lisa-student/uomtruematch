@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 默认纯白，可在 ImageView 上通过 android:tint 改颜色 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,7h12v13a2,2 0 0 1 -2,2H8a2,2 0 0 1 -2,-2V7zM9,2h6a1,1 0 0 1 1,1v2h4a1,1 0 1 1 0,2H3a1,1 0 0 1 0,-2h4V3a1,1 0 0 1 1,-1zM10,4v1h4V4h-4zM10,10a1,1 0 0 1 1,1v6a1,1 0 1 1 -2,0v-6a1,1 0 0 1 1,-1zM14,10a1,1 0 0 1 1,1v6a1,1 0 1 1 -2,0v-6a1,1 0 0 1 1,-1z"/>
+</vector>

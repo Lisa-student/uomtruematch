@@ -29,6 +29,7 @@ import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
+import com.mcsp.truematch.ui.likes.LikeListActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -95,8 +96,12 @@ public class DiscoveryActivity extends AppCompatActivity {
 
         bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_dates || id == R.id.nav_likes) {
+            if (id == R.id.nav_dates) {
                 Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
+                return true;
+            } else if (id == R.id.nav_likes) {                // ➋ 进入 LikeList
+                startActivity(new Intent(this, LikeListActivity.class));
+                overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_discovery) {
                 return true; // 当前页
@@ -105,7 +110,6 @@ public class DiscoveryActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_profile) {
-                // ✅ 改成进入“我的资料”页，而不是 UserDetailsActivity
                 startActivity(new Intent(this, ProfileActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
