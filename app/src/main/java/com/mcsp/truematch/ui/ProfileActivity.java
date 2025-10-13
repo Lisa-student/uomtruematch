@@ -53,12 +53,12 @@ public class ProfileActivity extends AppCompatActivity {
         TextView textName = findViewById(R.id.textName);
         TextView textGender = findViewById(R.id.textGender);
         TextView textLanguages = findViewById(R.id.textLanguages);
-        TextView textEthnicity = findViewById(R.id.textEthnicity);
-        TextView textPhone = findViewById(R.id.textPhone);
+        TextView textEmail = findViewById(R.id.textEmail);
         TextView textBirthDate = findViewById(R.id.textBirthDate);
         EditText editDescription = findViewById(R.id.editDescription);
         EditText editInterest = findViewById(R.id.editInterest);
         EditText editLookingFor = findViewById(R.id.editLookingFor);
+        Button btnEdit = findViewById(R.id.btnEdit);
         Button btnLogout = findViewById(R.id.btnLogout);
 
         FirebaseUser currentUser = authRepository.getCurrentUser();
@@ -90,12 +90,12 @@ public class ProfileActivity extends AppCompatActivity {
                         textLanguages.setText("Not set");
                     }
 
-                    // Set placeholder text for fields not in UserDto yet
-                    textEthnicity.setText("add Ethnicity");
-                    textEthnicity.setTextColor(getResources().getColor(android.R.color.darker_gray));
-
-                    textPhone.setText("add Phone Number");
-                    textPhone.setTextColor(getResources().getColor(android.R.color.darker_gray));
+                    // Set email
+                    if (user.getEmail() != null) {
+                        textEmail.setText(user.getEmail());
+                    } else {
+                        textEmail.setText("Not set");
+                    }
 
                     if (user.getBirthDate() != null) {
                         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -119,8 +119,7 @@ public class ProfileActivity extends AppCompatActivity {
                     textName.setText("Error loading");
                     textGender.setText("Error loading");
                     textLanguages.setText("Error loading");
-                    textEthnicity.setText("Error loading");
-                    textPhone.setText("Error loading");
+                    textEmail.setText("Error loading");
                     textBirthDate.setText("Error loading");
                 }
             });
@@ -129,8 +128,7 @@ public class ProfileActivity extends AppCompatActivity {
             textName.setText("Not available");
             textGender.setText("Not available");
             textLanguages.setText("Not available");
-            textEthnicity.setText("Not available");
-            textPhone.setText("Not available");
+            textEmail.setText("Not available");
             textBirthDate.setText("Not available");
         }
 
@@ -140,6 +138,11 @@ public class ProfileActivity extends AppCompatActivity {
         uploadButton.setOnClickListener(v -> {
             // TODO: Implement photo upload functionality
             // This could open gallery/camera picker
+        });
+
+        btnEdit.setOnClickListener(v -> {
+            // TODO: Implement edit profile functionality
+            // This could open edit profile activity or enable inline editing
         });
 
         btnLogout.setOnClickListener(v -> {

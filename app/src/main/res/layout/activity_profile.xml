@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:layout_height="match_parent">
 
     <!-- 内容区（原来整块 ScrollView） -->
     <ScrollView
@@ -40,10 +39,17 @@
                 android:layout_width="104dp"
                 android:layout_height="104dp"
                 android:layout_marginTop="65dp"
+                android:background="@color/purple_500"
+                android:elevation="6dp"
+                android:scrollbarTrackHorizontal="@drawable/ic_profile_placeholder"
                 android:src="@drawable/default_profile_image"
+                android:visibility="visible"
+                app:civ_border_color="@android:color/holo_blue_light"
+                app:civ_border_width="3dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                tools:visibility="visible" />
 
             <!-- Upload Button -->
             <ImageView
@@ -170,7 +176,8 @@
                         android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
 
-                <!-- Ethnicity Row -->
+
+                <!-- Email Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -182,50 +189,17 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Ethnicity"
+                        android:text="Email"
                         android:textColor="@android:color/black"
                         android:textSize="16sp" />
 
                     <TextView
-                        android:id="@+id/textEthnicity"
+                        android:id="@+id/textEmail"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="add Ethnicity"
-                        android:textColor="#a7a7a7"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
-                </LinearLayout>
-
-                <!-- Phone Row -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Phone"
+                        android:text="email@example.com"
                         android:textColor="@android:color/black"
-                        android:textSize="16sp" />
-
-                    <TextView
-                        android:id="@+id/textPhone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="2"
-                        android:text="add Phone Number"
-                        android:textColor="#a7a7a7"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -369,15 +343,28 @@
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogout"
+                    android:id="@+id/btnEdit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
-                    android:text="Logout"
+                    android:layout_marginTop="16dp"
+                    android:text="Edit Profile"
                     android:textAllCaps="false"
                     android:textColor="@color/btn_text_primary"
                     android:textSize="18sp"
                     app:backgroundTint="@color/btn_primary_colors"
+                    app:cornerRadius="24dp"
+                    app:elevation="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLogout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Logout"
+                    android:textAllCaps="false"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp"
+                    app:backgroundTint="@android:color/darker_gray"
                     app:cornerRadius="24dp"
                     app:elevation="10dp" />
             </LinearLayout>
