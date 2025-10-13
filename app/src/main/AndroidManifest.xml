@@ -55,6 +55,9 @@
         <activity android:name=".ui.discovery.DiscoveryActivity" />
         <activity android:name=".ui.chats.ChatActivity" />
         <activity android:name=".ui.chats.ChatListActivity" />
+        <activity
+            android:name=".ui.discovery.UserDetailsActivity"
+            android:exported="false" />
 
         <service
             android:name=".service.LocationTrackerService"
