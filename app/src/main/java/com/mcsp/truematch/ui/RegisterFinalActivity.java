@@ -26,10 +26,10 @@ import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.UserRepository;
-import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class RegisterFinalActivity extends AppCompatActivity {
 
@@ -48,7 +48,6 @@ public class RegisterFinalActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register_final);
 
-        // 接收聚合数据
         reg = (RegistrationData) getIntent().getSerializableExtra("reg");
         if (reg == null) reg = new RegistrationData();
 
@@ -60,7 +59,6 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
         fab.setOnClickListener(v -> onSubmit());
 
-        // 顶部进度点动画
         final View dot  = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
@@ -86,7 +84,6 @@ public class RegisterFinalActivity extends AppCompatActivity {
         String email = etEmail.getText().toString().trim();
         String pass  = etPassword.getText().toString().trim();
 
-        // —— 校验 ——
         if (TextUtils.isEmpty(email)) {
             etEmail.setError("Email is required");
             etEmail.requestFocus();
@@ -108,13 +105,11 @@ public class RegisterFinalActivity extends AppCompatActivity {
             return;
         }
 
-        // 把本页数据写进 reg
         reg.email = email;
         reg.password = pass;
 
         setLoading(true);
 
-        // Firebase 注册
         auth.createUserWithEmailAndPassword(email, pass).addOnCompleteListener(task -> {
             if (!task.isSuccessful()) {
                 setLoading(false);
@@ -130,72 +125,45 @@ public class RegisterFinalActivity extends AppCompatActivity {
                 return;
             }
 
-            // 组装 UserDto
+            // —— 组装 UserDto ——（只通过 UserRepository 保存）
             UserDto dto = new UserDto();
-            dto.setUserID(fbUser.getUid());              // Firebase UID
+            dto.setUserID(fbUser.getUid());              // ⚠️ Repository/FirestoreDataSource 需用此 UID 作为文档ID
             dto.setFirstName(reg.firstName);
             dto.setLastName(reg.lastName);
             dto.setBirthDate(reg.birthDate);
             dto.setGender(reg.gender);
-            dto.setLanguages(new java.util.ArrayList<>(reg.languages));// ✅ 用 ArrayList<>
             dto.setEmail(reg.email);
+            dto.setLanguages(reg.languages != null ? new ArrayList<>(reg.languages) : new ArrayList<>());
             if (reg.tags != null && !reg.tags.trim().isEmpty()) {
                 dto.setBiography(reg.tags.trim());
             }
 
-            // TODO Implement where needed - This is how you get the picture from the firebase
-//            byte[] decoded = Base64.decode(user.getProfilePictureBase64(), Base64.DEFAULT);
-//            Bitmap bmp = BitmapFactory.decodeByteArray(decoded, 0, decoded.length);
-//            imageView.setImageBitmap(bmp);
-
             if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
                 try {
-                    // Convert the URI to a Bitmap
                     Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), Uri.parse(reg.photoUri));
-
-                    // Compress and encode as Base64
                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
                     bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
-                    byte[] imageBytes = baos.toByteArray();
-                    String base64Image = Base64.encodeToString(imageBytes, Base64.DEFAULT);
-
-                    // Save into user dto
+                    String base64Image = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
                     dto.setProfilePictureBase64(base64Image);
-
-                } catch (IOException e) {
-                    e.printStackTrace();
-                    Toast.makeText(this, "Failed to process image", Toast.LENGTH_LONG).show();
+                } catch (IOException ignored) {
+                    // 图片失败不阻塞注册
                 }
             }
 
-            // Save user (with or without image)
-            /*
-            userRepo.createUser(dto).addOnCompleteListener(t -> {
-                if (!t.isSuccessful()) {
-                    setLoading(false);
-                    Toast.makeText(this, "Save user failed", Toast.LENGTH_LONG).show();
+            // —— 关键：使用 UserRepository 保存 ——
+            userRepo.createUser(dto).addOnCompleteListener(saveTask -> {
+                setLoading(false);
+                if (!saveTask.isSuccessful()) {
+                    Toast.makeText(this, "Save user failed: " +
+                            (saveTask.getException() != null ? saveTask.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
                 } else {
                     onAllSaved();
                 }
             });
-            */
-            // Save user (with or without image)  —— 用 UID 作为文档ID
-            com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(fbUser.getUid()) // ✅ 关键：强制 users/{uid}
-                    .set(dto, com.google.firebase.firestore.SetOptions.merge())
-                    .addOnSuccessListener(unused -> onAllSaved())
-                    .addOnFailureListener(e -> {
-                        setLoading(false);
-                        Toast.makeText(this, "Save user failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    });
-
-
         });
     }
 
     private void onAllSaved() {
-        setLoading(false);
         Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
         Intent i = new Intent(this, ThisIsMeActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
