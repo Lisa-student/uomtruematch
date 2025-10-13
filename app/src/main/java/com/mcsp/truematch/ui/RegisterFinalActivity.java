@@ -164,12 +164,14 @@ public class RegisterFinalActivity extends AppCompatActivity {
     }
 
     private void onAllSaved() {
+        setLoading(false);
         Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
-        Intent i = new Intent(this, ThisIsMeActivity.class);
+        Intent i = new Intent(this, com.mcsp.truematch.ui.discovery.DiscoveryActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
         finish();
     }
+
 
     private void setLoading(boolean loading) {
         fab.setEnabled(!loading);
