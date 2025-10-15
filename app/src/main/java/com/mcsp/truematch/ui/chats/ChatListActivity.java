@@ -48,6 +48,7 @@ public class ChatListActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+
         setContentView(R.layout.activity_chat_list);
 
         db = FirebaseFirestore.getInstance();
@@ -74,6 +75,7 @@ public class ChatListActivity extends AppCompatActivity {
             String otherUserId = getOtherUserId(thread.getParticipants());
             Intent intent = new Intent(this, ChatActivity.class);
             intent.putExtra("receiverId", otherUserId);
+            intent.putExtra("receiverName", thread.getReceiverUserName()); // ★ 传名字
             startActivity(intent);
         });
         recycler.setAdapter(adapter);
@@ -82,46 +84,34 @@ public class ChatListActivity extends AppCompatActivity {
         chatRepository.listenForChatThreads(currentUserId, (threads, e) -> {
             adapter.setThreads(threads);
         });
+
+
     }
 
     // —— 关键方法：打开或创建线程后进入聊天 ——
+// ChatListActivity.java
     private void openOrCreateThreadAndChat(String otherUid) {
         if (me == null || otherUid == null || otherUid.isEmpty()) {
             Toast.makeText(this, "Invalid user", Toast.LENGTH_SHORT).show();
             return;
         }
         String myUid = me.getUid();
+        String chatId = new ChatRepository().getChatId(myUid, otherUid);
 
-        // 先找是否已有线程（包含我）
-        db.collection("chats")
-                .whereArrayContains("participants", myUid)
-                .get()
-                .addOnSuccessListener(snaps -> {
-                    String existingId = null;
-                    for (DocumentSnapshot d : snaps) {
-                        List<String> ps = (List<String>) d.get("participants");
-                        if (ps != null && ps.contains(otherUid)) {
-                            existingId = d.getId();
-                            break;
-                        }
-                    }
-
-                    if (existingId != null) {
-                        // 已有线程，直接进入聊天页
-                        goChat(otherUid);
-                    } else {
-                        // 没有则创建一个简单线程（后端不能改时，最小可用模型）
+        db.collection("chats").document(chatId).get()
+                .addOnSuccessListener(snap -> {
+                    if (!snap.exists()) {
                         Map<String, Object> thread = new HashMap<>();
                         thread.put("participants", Arrays.asList(myUid, otherUid));
                         thread.put("lastMessage", "");
                         thread.put("lastTimestamp", Timestamp.now());
-                        thread.put("unreadBy", otherUid); // 默认对方未读
-
-                        db.collection("chats")
-                                .add(thread)
-                                .addOnSuccessListener(doc -> goChat(otherUid))
+                        thread.put("unreadBy", otherUid);
+                        db.collection("chats").document(chatId).set(thread) // ← 关键：document(chatId).set(...)
+                                .addOnSuccessListener(v -> goChat(otherUid))
                                 .addOnFailureListener(e ->
                                         Toast.makeText(this, "Create chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    } else {
+                        goChat(otherUid);
                     }
                 })
                 .addOnFailureListener(e ->
