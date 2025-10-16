@@ -39,6 +39,8 @@ public class UserRepository {
         return firestore.getMatchingScores(userId, otherUserId);
     }
 
-
+    public Task<HashMap<String, Object>> getNormalizedScores(String userId) {
+        return firestore.getNormalizedScores(userId);
+    }
 
 }

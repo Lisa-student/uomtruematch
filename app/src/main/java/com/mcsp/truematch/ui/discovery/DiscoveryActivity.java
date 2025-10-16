@@ -162,6 +162,10 @@ public class DiscoveryActivity extends AppCompatActivity {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserDto user = task.getResult();
 
+                // EXAMPEL INDIVIDUAL SCORES -> CHECK IF NULL OR THE APP WILL CRASH
+                Log.d("User Individual Scores - App usage", user.getNormalizedScores() != null ? user.getNormalizedScores().getMobility().toString() : "Value is null");
+
+                // EXAMPLE MATCHING SCORES
                 user.getMatchingScores("Yim2UUgMhPV2cIEfa6sgdNaCFhp1").addOnCompleteListener(scoreTask -> {
                     if (scoreTask.isSuccessful() && scoreTask.getResult() != null) {
                         HashMap<String, Object> scores = scoreTask.getResult();

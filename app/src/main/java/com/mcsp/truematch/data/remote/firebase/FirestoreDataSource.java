@@ -114,6 +114,25 @@ public class FirestoreDataSource {
                 });
     }
 
+    public Task<HashMap<String, Object>> getNormalizedScores(String userId) {
+        return firestore.collection("users")
+                .document(userId)
+                .get()
+                .continueWith(task -> {
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        throw task.getException();
+                    }
+                    Map<String, Object> root = task.getResult().getData();
+                    if (root == null) return new HashMap<>();
+                    Object scores = root.get("normalized_scores");
+                    if (scores instanceof Map) {
+                        return new HashMap<>((Map<String, Object>) scores);
+                    } else {
+                        return new HashMap<>();
+                    }
+                });
+
+    }
 
 
 }
