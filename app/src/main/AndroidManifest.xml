@@ -22,6 +22,9 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- For Android 10 (Q, API 29)+ -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -81,6 +84,18 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".service.PedometerTrackerService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".service.AppUsageTrackerService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+
 
 
     </application>

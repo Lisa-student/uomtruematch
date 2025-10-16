@@ -3,9 +3,12 @@ package com.mcsp.truematch.data.repository;
 import android.net.Uri;
 
 import com.google.android.gms.tasks.Task;
+import com.mcsp.truematch.data.model.NormalizedScores;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
+
+import java.util.HashMap;
 
 public class UserRepository {
 
@@ -15,6 +18,7 @@ public class UserRepository {
     public UserRepository(FirestoreDataSource firestoreDataSource, FirebaseStorageDataSource firebaseStorageDataSource) {
         this.firestore = firestoreDataSource;
         this.storage = firebaseStorageDataSource;
+        UserDto.setScoreFetcher((userId, otherUserId) -> getMatchingScores(userId, otherUserId));
     }
 
     public Task<Void> createUser(UserDto user) {
@@ -31,7 +35,9 @@ public class UserRepository {
         });
     }
 
-
+    public Task<HashMap<String, Object>> getMatchingScores(String userId, String otherUserId) {
+        return firestore.getMatchingScores(userId, otherUserId);
+    }
 
 
 

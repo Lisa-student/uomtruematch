@@ -1,7 +1,12 @@
 package com.mcsp.truematch.data.model;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.PropertyName;
+
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 
 public class UserDto {
 
@@ -15,6 +20,19 @@ public class UserDto {
     private ArrayList<String> languages;
     private String biography;
 
+    public interface ScoreFetcher {
+        Task<HashMap<String, Object>> fetch(String userId, String otherUserId);
+    }
+
+    private static transient ScoreFetcher scoreFetcher;
+
+    public static void setScoreFetcher(ScoreFetcher fetcher) {
+        scoreFetcher = fetcher;
+    }
+
+    @PropertyName("normalized_scores")
+    private NormalizedScores normalizedScores;
+
     public UserDto() {}
 
     public UserDto(String userID, String email, String firstName, String lastName, String gender, String biography, ArrayList<String> languages, Date birthDate, String profilePictureBase64) {
@@ -27,6 +45,17 @@ public class UserDto {
         this.languages = languages;
         this.birthDate = birthDate;
         this.profilePictureBase64 = profilePictureBase64;
+        this.normalizedScores = getNormalizedScores();
+    }
+
+    @PropertyName("normalized_scores")
+    public NormalizedScores getNormalizedScores() {
+        return normalizedScores;
+    }
+
+    @PropertyName("normalized_scores")
+    public void setNormalizedScores(NormalizedScores normalizedScores) {
+        this.normalizedScores = normalizedScores;
     }
 
     public String getUserID() { return userID; }
@@ -61,5 +90,14 @@ public class UserDto {
         this.profilePictureBase64 = profilePictureBase64;
     }
 
+    public Task<HashMap<String, Object>> getMatchingScores(String otherUserId) {
+        if (scoreFetcher == null) {
+            return Tasks.forException(new IllegalStateException("ScoreFetcher not set"));
+        }
+        if (userID == null) {
+            return Tasks.forException(new IllegalStateException("userID is null"));
+        }
+        return scoreFetcher.fetch(userID, otherUserId);
+    }
 
 }

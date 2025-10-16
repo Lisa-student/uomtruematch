@@ -50,6 +50,8 @@ dependencies {
 //    implementation(libs.work.runtime)
     implementation("androidx.work:work-runtime:2.9.0")
     implementation("com.google.guava:guava:32.1.3-android")
+    implementation("androidx.lifecycle:lifecycle-runtime:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-process:2.9.4")
 
 //    implementation(libs.work.runtime)
 //    implementation(libs.guava)

@@ -13,6 +13,10 @@ public class CustomServiceManager {
         startService(context, LocationTrackerService.class);
         startService(context, SocialsTrackerService.class);
         startService(context, SleepTrackerService.class);
+        startService(context, PedometerTrackerService.class);
+        startService(context, AppUsageTrackerService.class);
+
+
         // Add any other services you have
 
         Log.d("ServiceManager", "✅ All services started");
@@ -24,6 +28,8 @@ public class CustomServiceManager {
         stopService(context, LocationTrackerService.class);
         stopService(context, SocialsTrackerService.class);
         stopService(context, SleepTrackerService.class);
+        stopService(context, PedometerTrackerService.class);
+        stopService(context, AppUsageTrackerService.class);
         // Add any other services you have
 
         Log.d("ServiceManager", "✅ All services stopped");

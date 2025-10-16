@@ -26,6 +26,7 @@ import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
+import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
@@ -155,6 +156,27 @@ public class DiscoveryActivity extends AppCompatActivity {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        //! BEGIN EXAMPLE HOW TO GET MATCHING SCROES: (PLEASE REMOVE AFTER UNDERSTANDING HOW IT WORKS)
+        userRepository.getUser(SessionManager.getLoggedInUser().getUid()).addOnCompleteListener(task -> {
+            if (task.isSuccessful() && task.getResult() != null) {
+                UserDto user = task.getResult();
+
+                user.getMatchingScores("Yim2UUgMhPV2cIEfa6sgdNaCFhp1").addOnCompleteListener(scoreTask -> {
+                    if (scoreTask.isSuccessful() && scoreTask.getResult() != null) {
+                        HashMap<String, Object> scores = scoreTask.getResult();
+                        Log.d("MatchingScores", scores.toString());
+                        // e.g. scores.get("Total score"), scores.get("mobility"), etc.
+                    } else {
+                        // handle error
+                    }
+                });
+            } else {
+                // handle error
+            }
+        });
+        // ! END EXAMPLE
+
 
         String myUid = me.getUid();
 
