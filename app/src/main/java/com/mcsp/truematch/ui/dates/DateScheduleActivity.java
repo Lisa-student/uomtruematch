@@ -38,6 +38,9 @@ public class DateScheduleActivity extends AppCompatActivity {
         EditText etTime = findViewById(R.id.etTime);
         EditText etLocation = findViewById(R.id.etLocation);
         Button btnSend = findViewById(R.id.btnSendSchedule);
+        // 预填（从聊天页详情卡回来的情况）
+        etTime.setText(getIntent().getStringExtra("prefill_time"));
+        etLocation.setText(getIntent().getStringExtra("prefill_place"));
 
         btnSend.setOnClickListener(v -> {
             String timeText = etTime.getText().toString().trim();

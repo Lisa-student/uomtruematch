@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hdodenhof.circleimageview.CircleImageView;
+import androidx.annotation.NonNull;
 
 public class ChatActivity extends AppCompatActivity {
 
@@ -131,6 +132,44 @@ public class ChatActivity extends AppCompatActivity {
         lm.setStackFromEnd(true); // 打开页面时默认滚到底
         recyclerView.setLayoutManager(lm);
         recyclerView.setAdapter(adapter);
+        adapter.setInviteActionListener(new ChatAdapter.OnInviteActionListener() {
+            @Override public void onViewDetails(@NonNull MessageDto msg) {
+                // 展开为图三
+                if (msg.getInviteId() != null) {
+                    adapter.setInviteExpanded(msg.getInviteId(), true);
+                }
+            }
+
+            @Override public void onEditDate(@NonNull MessageDto msg) {
+                // 跳回“发送/编辑”页，预填时间地点
+                Intent i = new Intent(ChatActivity.this, DateScheduleActivity.class);
+                i.putExtra("receiverId", otherUserId);
+                i.putExtra("receiverName", otherUserName);
+                if (msg.getInviteId() != null) i.putExtra("inviteId", msg.getInviteId());
+                if (msg.getDate() != null) {
+                    Object t = msg.getDate().get("timeIso");
+                    Object p = msg.getDate().get("location");
+                    i.putExtra("prefill_time", t == null ? "" : String.valueOf(t));
+                    i.putExtra("prefill_place", p == null ? "" : String.valueOf(p));
+                }
+                startActivity(i);
+            }
+
+            @Override public void onAccept(@NonNull MessageDto msg) {
+                // TODO: chatRepository.respondToDateInvite(msg.getInviteId(), "accepted", currentUserId, otherUserId, cb)
+            }
+
+            @Override public void onDecline(@NonNull MessageDto msg) {
+                // TODO: chatRepository.respondToDateInvite(msg.getInviteId(), "declined", currentUserId, otherUserId, cb)
+            }
+
+            @Override public void onCheckIn(@NonNull MessageDto msg) {
+                // 先占位：你可以弹 Toast 即可
+                // Toast.makeText(ChatActivity.this, "Check-in (coming soon)", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+
 
         // ===== WindowInsets：自动避开状态栏/挖孔/手势条 =====
         final View root       = findViewById(R.id.chatRoot);     // ConstraintLayout 根
