@@ -23,7 +23,6 @@ import com.mcsp.truematch.ui.auth.LoginActivity;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
-import de.hdodenhof.circleimageview.CircleImageView;
 import androidx.activity.OnBackPressedCallback;
 
 
@@ -48,7 +47,7 @@ public class ProfileActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { finish(); }
         });
-        CircleImageView profileImage = findViewById(R.id.profileImage);
+        ImageView profileImage = findViewById(R.id.profileImage);
         ImageView uploadButton = findViewById(R.id.uploadButton);
         TextView textName = findViewById(R.id.textName);
         TextView textGender = findViewById(R.id.textGender);
