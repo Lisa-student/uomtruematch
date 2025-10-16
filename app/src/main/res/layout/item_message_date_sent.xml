@@ -54,6 +54,7 @@
                 android:contentDescription="@null" />
         </RelativeLayout>
 
+        <!-- 顶部栏
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,7 +78,7 @@
                 android:text="Location: -"
                 android:textColor="#333333" />
         </LinearLayout>
-
+        -->
         <TextView
             android:id="@+id/tvWaiting"
             android:layout_width="match_parent"
