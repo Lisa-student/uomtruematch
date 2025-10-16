@@ -41,35 +41,7 @@ public class ChatRepository {
     public void checkAndSendMessage(String senderId, String receiverId, String text) {
         String chatId = getChatId(senderId, receiverId);
         DocumentReference chatRef = firestore.collection("chats").document(chatId);
-
-        chatRef.collection("messages")
-                .orderBy("timestamp", Query.Direction.ASCENDING)
-                .limit(2)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (querySnapshot.isEmpty()) {
-                        // ✅ No messages yet → allow first message
-                        sendMessage(chatRef, senderId, receiverId, text);
-                    } else if (querySnapshot.size() == 1) {
-                        MessageDto firstMsg = querySnapshot.getDocuments()
-                                .get(0)
-                                .toObject(MessageDto.class);
-
-                        if (firstMsg != null && firstMsg.getSenderId().equals(senderId)) {
-                            // ❌ Same sender already sent first message → block
-                            System.out.println("⚠️ User tried to send multiple first messages before reply.");
-                        } else {
-                            // ✅ First message is from other user → allow reply
-                            sendMessage(chatRef, senderId, receiverId, text);
-                        }
-                    } else {
-                        // ✅ Already more than 1 message → normal chatting allowed
-                        sendMessage(chatRef, senderId, receiverId, text);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    System.out.println("❌ Failed to check first-message rule: " + e.getMessage());
-                });
+        sendMessage(chatRef, senderId, receiverId, text); // 直接发送
     }
 
     public void sendMessage(DocumentReference chatRef, String senderId, String receiverId, String text) {
