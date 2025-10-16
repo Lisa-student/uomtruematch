@@ -38,6 +38,62 @@ public class ChatRepository {
                 .addSnapshotListener(listener);
     }
 
+    // com/mcsp/truematch/data/repository/ChatRepository.java
+// 在类里添加：
+    public interface SimpleCallback { void onComplete(@androidx.annotation.Nullable Exception e); }
+
+    public void createDateInvite(String inviterId, String inviteeId,
+                                 String timeIso, String location,
+                                 SimpleCallback cb) {
+
+        String chatId = getChatId(inviterId, inviteeId);
+        DocumentReference chatRef = firestore.collection("chats").document(chatId);
+        DocumentReference inviteRef = firestore.collection("dates").document();
+        Timestamp now = Timestamp.now();
+
+        Map<String, Object> invite = new HashMap<>();
+        invite.put("chatId", chatId);
+        invite.put("inviterId", inviterId);
+        invite.put("inviteeId", inviteeId);
+        invite.put("timeIso", timeIso);
+        invite.put("location", location);
+        invite.put("status", "pending");
+        invite.put("createdAt", now);
+        invite.put("updatedAt", now);
+
+        firestore.runTransaction(tr -> {
+            // 1) dates/{inviteId}
+            tr.set(inviteRef, invite);
+
+            // 2) chats/{chatId}/messages/…  -> type = date_invite
+            Map<String, Object> msg = new HashMap<>();
+            msg.put("type", "date_invite");
+            msg.put("senderId", inviterId);
+            msg.put("timestamp", now);
+            msg.put("inviteId", inviteRef.getId());
+            Map<String, Object> date = new HashMap<>();
+            date.put("timeIso", timeIso);
+            date.put("location", location);
+            msg.put("date", date);
+            tr.set(chatRef.collection("messages").document(), msg);
+
+            // 3) 更新聊天根文档（用于线程列表）
+            Map<String, Object> chatData = new HashMap<>();
+            chatData.put("participants", Arrays.asList(inviterId, inviteeId));
+            chatData.put("lastMessage", "Date invite sent");
+            chatData.put("lastTimestamp", now);
+            chatData.put("unreadBy", inviteeId);
+            tr.set(chatRef, chatData, SetOptions.merge());
+
+            return null;
+        }).addOnSuccessListener(x -> {
+            if (cb != null) cb.onComplete(null);
+        }).addOnFailureListener(e -> {
+            if (cb != null) cb.onComplete(e);
+        });
+    }
+
+
     public void checkAndSendMessage(String senderId, String receiverId, String text) {
         String chatId = getChatId(senderId, receiverId);
         DocumentReference chatRef = firestore.collection("chats").document(chatId);
