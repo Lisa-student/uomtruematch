@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 
 public class ChatListActivity extends AppCompatActivity {
 
@@ -187,13 +188,14 @@ public class ChatListActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_likes) {
-                // ✅ 跳转到你刚实现的 LikeListActivity
+
                 startActivity(new Intent(this, LikeListActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
 
             } else if (id == R.id.nav_dates ) {
-                Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, DateScheduleListActivity.class));
+                overridePendingTransition(0,0);
                 return true;
             }
             return false;

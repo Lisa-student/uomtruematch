@@ -24,6 +24,7 @@ import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
+import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 import com.mcsp.truematch.ui.discovery.UserDetailsActivity;
 
@@ -245,7 +246,8 @@ public class LikeListActivity extends AppCompatActivity {
             } else if (id == R.id.nav_likes) {
                 return true; // 当前页
             } else if (id == R.id.nav_dates) {
-                Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, DateScheduleListActivity.class));
+                overridePendingTransition(0,0);
                 return true;
             }
             return false;

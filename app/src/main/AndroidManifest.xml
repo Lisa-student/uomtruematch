@@ -65,6 +65,7 @@
             android:name=".ui.likes.LikeListActivity"
             android:exported="false" />
         <activity android:name=".ui.dates.DateScheduleActivity"/>
+        <activity android:name=".ui.dates.DateScheduleListActivity"/>
 
 
         <service

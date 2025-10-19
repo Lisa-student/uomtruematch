@@ -213,6 +213,16 @@ public class ChatActivity extends AppCompatActivity {
                 if (m != null) msgs.add(m);
             }
             adapter.setMessages(msgs);
+            String latestMyInviteId = null;
+            for (int i = msgs.size() - 1; i >= 0; i--) {
+                MessageDto m = msgs.get(i);
+                if ("date_invite".equals(m.getType())
+                        && currentUserId.equals(m.getSenderId())) {
+                    latestMyInviteId = m.getInviteId(); // createDateInvite 时写进去的 id
+                    break;
+                }
+            }
+            adapter.setActiveMyInviteId(latestMyInviteId);
             if (!msgs.isEmpty()) recyclerView.scrollToPosition(msgs.size() - 1);
         });
 

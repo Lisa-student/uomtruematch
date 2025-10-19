@@ -30,6 +30,7 @@ import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
+import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.likes.LikeListActivity;
 
 import java.util.ArrayList;
@@ -98,7 +99,8 @@ public class DiscoveryActivity extends AppCompatActivity {
         bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_dates) {
-                Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, DateScheduleListActivity.class));
+                overridePendingTransition(0,0);
                 return true;
             } else if (id == R.id.nav_likes) {                // ➋ 进入 LikeList
                 startActivity(new Intent(this, LikeListActivity.class));
