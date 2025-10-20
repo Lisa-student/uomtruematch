@@ -39,6 +39,11 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /** 当前唯一允许交互的“我发出的邀请”的 id（旧的将自动变灰且不可点） */
     private String activeMyInviteId = null;
+    private String activeOtherInviteId = null;
+    public void setActiveOtherInviteId(String id) {
+        this.activeOtherInviteId = id;
+        notifyDataSetChanged();
+    }
 
     public ChatAdapter(String myUid) { this.myUid = myUid; }
 
@@ -121,7 +126,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             boolean enabled = isMyInviteActive(m);
             ((SentDetailsVH) h).bind(m, inviteListener, enabled);
         } else if (h instanceof ReceivedVH) {
-            ((ReceivedVH) h).bind(m, inviteListener);
+            ((ReceivedVH) h).bind(m, inviteListener, activeOtherInviteId);
         } else if (h instanceof TextVH) {
             ((TextVH) h).bind(m);
         }
@@ -236,7 +241,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static class ReceivedVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation;
         Button btnAccept, btnDecline;
-
         ReceivedVH(@NonNull View itemView) {
             super(itemView);
             tvTime     = itemView.findViewById(R.id.tvInviteTime);
@@ -244,19 +248,28 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             btnAccept  = itemView.findViewById(R.id.btnAccept);
             btnDecline = itemView.findViewById(R.id.btnDecline);
         }
-
-        void bind(MessageDto m, OnInviteActionListener l) {
+        void bind(MessageDto m, OnInviteActionListener l, String activeOtherInviteId) {
             Map<String, Object> date = m.getDate();
             String time = date != null && date.get("timeIso")  != null ? String.valueOf(date.get("timeIso"))  : "-";
             String loc  = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
-
             if (tvTime != null)     tvTime.setText(time);
             if (tvLocation != null) tvLocation.setText(loc);
 
-            if (btnAccept != null)  btnAccept.setOnClickListener(v -> { if (l != null) l.onAccept(m); });
-            if (btnDecline != null) btnDecline.setOnClickListener(v -> { if (l != null) l.onDecline(m); });
+            boolean isLatest = m.getInviteId() != null && m.getInviteId().equals(activeOtherInviteId);
+
+            // 只有“最新收到的”可操作；更早的置灰 & 禁用
+            itemView.setAlpha(isLatest ? 1.0f : 0.5f);
+            if (btnAccept != null) {
+                btnAccept.setEnabled(isLatest);
+                btnAccept.setOnClickListener(isLatest && l != null ? v -> l.onAccept(m) : null);
+            }
+            if (btnDecline != null) {
+                btnDecline.setEnabled(isLatest);
+                btnDecline.setOnClickListener(isLatest && l != null ? v -> l.onDecline(m) : null);
+            }
         }
     }
+
 
     // =============== 小工具：时间格式化（文本消息用） ===============
     private static String formatTime(Timestamp ts) {

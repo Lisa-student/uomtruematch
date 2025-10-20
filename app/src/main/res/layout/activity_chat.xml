@@ -100,7 +100,8 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:text="Send"
-            android:layout_marginStart="8dp"/>
+            android:layout_marginStart="8dp"
+            android:backgroundTint="#F48FB1"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

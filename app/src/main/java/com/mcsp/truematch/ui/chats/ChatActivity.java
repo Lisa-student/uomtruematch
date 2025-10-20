@@ -223,6 +223,17 @@ public class ChatActivity extends AppCompatActivity {
                 }
             }
             adapter.setActiveMyInviteId(latestMyInviteId);
+
+            String latestOtherInviteId = null;
+            for (int i = msgs.size() - 1; i >= 0; i--) {
+                MessageDto m = msgs.get(i);
+                if ("date_invite".equals(m.getType()) && otherUserId.equals(m.getSenderId())) {
+                    latestOtherInviteId = m.getInviteId();
+                    break;
+                }
+            }
+            adapter.setActiveOtherInviteId(latestOtherInviteId);
+
             if (!msgs.isEmpty()) recyclerView.scrollToPosition(msgs.size() - 1);
         });
 

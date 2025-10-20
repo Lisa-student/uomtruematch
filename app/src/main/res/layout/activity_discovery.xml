@@ -18,7 +18,8 @@
             android:textSize="20sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingBottom="8dp"/>
+            android:paddingBottom="8dp"
+            android:padding="16dp"/>
 
         <!-- 上半部：头像 + 左右切换 + 右下角 ❤️ -->
         <androidx.constraintlayout.widget.ConstraintLayout

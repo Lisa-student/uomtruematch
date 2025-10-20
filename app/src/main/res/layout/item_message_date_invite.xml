@@ -44,14 +44,17 @@
                 android:id="@+id/btnDecline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Decline" />
+                android:text="Decline"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#EF5350" />
 
             <Button
                 android:id="@+id/btnAccept"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Accept"
-                android:layout_marginStart="8dp" />
+                android:layout_marginStart="8dp"
+                android:backgroundTint="#8BC34A"/>
         </LinearLayout>
 
     </LinearLayout>
