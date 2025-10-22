@@ -61,6 +61,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
         profileImage = findViewById(R.id.profileImage);
         ImageView uploadButton = findViewById(R.id.uploadButton);
         LinearLayout nameRow = findViewById(R.id.nameRow);
+        LinearLayout genderRow = findViewById(R.id.genderRow);
         textName = findViewById(R.id.textName);
         textGender = findViewById(R.id.textGender);
         textLanguages = findViewById(R.id.textLanguages);
@@ -79,6 +80,12 @@ public class ProfileReviewActivity extends AppCompatActivity {
         // Name row click listener to open ProfileEditNameActivity
         nameRow.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditNameActivity.class);
+            startActivity(intent);
+        });
+
+        // Gender row click listener to open ProfileEditGenderActivity
+        genderRow.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditGenderActivity.class);
             startActivity(intent);
         });
 
