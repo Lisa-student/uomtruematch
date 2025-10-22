@@ -8,7 +8,9 @@
       "Bash(git push:*)",
       "Bash(mv:*)",
       "mcp__figma-dev-mode-mcp-server__get_design_context",
-      "Bash(./gradlew build:*)"
+      "Bash(./gradlew build:*)",
+      "WebFetch(domain:gist.github.com)",
+      "Bash(java:*)"
     ],
     "deny": [],
     "ask": []

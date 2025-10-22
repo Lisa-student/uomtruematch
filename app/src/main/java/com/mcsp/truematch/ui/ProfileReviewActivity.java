@@ -63,6 +63,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
         LinearLayout nameRow = findViewById(R.id.nameRow);
         LinearLayout genderRow = findViewById(R.id.genderRow);
         LinearLayout emailRow = findViewById(R.id.emailRow);
+        LinearLayout languageRow = findViewById(R.id.languageRow);
         textName = findViewById(R.id.textName);
         textGender = findViewById(R.id.textGender);
         textLanguages = findViewById(R.id.textLanguages);
@@ -100,6 +101,12 @@ public class ProfileReviewActivity extends AppCompatActivity {
         // Email row click listener to open ProfileEditEmailActivity
         emailRow.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditEmailActivity.class);
+            startActivity(intent);
+        });
+
+        // Language row click listener to open ProfileEditLanguageActivity
+        languageRow.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditLanguageActivity.class);
             startActivity(intent);
         });
 
