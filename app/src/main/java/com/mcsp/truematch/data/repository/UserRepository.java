@@ -43,4 +43,8 @@ public class UserRepository {
         return firestore.getNormalizedScores(userId);
     }
 
+    public Task<Void> updateUser(String userId, java.util.Map<String, Object> updates) {
+        return firestore.updateUser(userId, updates);
+    }
+
 }

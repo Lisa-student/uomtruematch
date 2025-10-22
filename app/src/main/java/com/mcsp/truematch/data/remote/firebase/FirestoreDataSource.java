@@ -134,5 +134,9 @@ public class FirestoreDataSource {
 
     }
 
+    public Task<Void> updateUser(String userId, Map<String, Object> updates) {
+        return firestore.collection("users").document(userId).update(updates);
+    }
+
 
 }

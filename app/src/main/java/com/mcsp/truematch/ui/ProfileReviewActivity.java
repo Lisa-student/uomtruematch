@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,6 +35,13 @@ public class ProfileReviewActivity extends AppCompatActivity {
     public static final String EXTRA_USER_ID = "extra_user_id";
     private AuthRepository authRepository;
     private UserRepository userRepository;
+    private TextView textName;
+    private TextView textGender;
+    private TextView textLanguages;
+    private TextView textEmail;
+    private TextView textBirthDate;
+    private ImageView profileImage;
+    private EditText editDescription;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,18 +58,42 @@ public class ProfileReviewActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { finish(); }
         });
-        ImageView profileImage = findViewById(R.id.profileImage);
+        profileImage = findViewById(R.id.profileImage);
         ImageView uploadButton = findViewById(R.id.uploadButton);
-        TextView textName = findViewById(R.id.textName);
-        TextView textGender = findViewById(R.id.textGender);
-        TextView textLanguages = findViewById(R.id.textLanguages);
-        TextView textEmail = findViewById(R.id.textEmail);
-        TextView textBirthDate = findViewById(R.id.textBirthDate);
-        EditText editDescription = findViewById(R.id.editDescription);
+        LinearLayout nameRow = findViewById(R.id.nameRow);
+        textName = findViewById(R.id.textName);
+        textGender = findViewById(R.id.textGender);
+        textLanguages = findViewById(R.id.textLanguages);
+        textEmail = findViewById(R.id.textEmail);
+        textBirthDate = findViewById(R.id.textBirthDate);
+        editDescription = findViewById(R.id.editDescription);
 
+        // Set up click listeners
+        btnBack.setOnClickListener(v -> finish());
+
+        uploadButton.setOnClickListener(v -> {
+            // TODO: Implement photo upload functionality
+            // This could open gallery/camera picker
+        });
+
+        // Name row click listener to open ProfileEditNameActivity
+        nameRow.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditNameActivity.class);
+            startActivity(intent);
+        });
+
+        loadUserData();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Reload user data when returning from edit screen
+        loadUserData();
+    }
+
+    private void loadUserData() {
         FirebaseUser currentUser = authRepository.getCurrentUser();
-
-        // Load user data
         if (currentUser != null) {
             String userId = currentUser.getUid();
 
@@ -88,7 +120,6 @@ public class ProfileReviewActivity extends AppCompatActivity {
                         textLanguages.setText("Not set");
                     }
 
-                    // Set email
                     if (user.getEmail() != null) {
                         textEmail.setText(user.getEmail());
                     } else {
@@ -102,7 +133,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
                         textBirthDate.setText("Not set");
                     }
 
-                    // Set form field data
+                    // Set biography/description
                     if (user.getBiography() != null) {
                         editDescription.setText(user.getBiography());
                     }
@@ -116,18 +147,10 @@ public class ProfileReviewActivity extends AppCompatActivity {
                                 profileImage.setImageBitmap(bitmap);
                             }
                         } catch (Exception e) {
-                            // If decoding fails, keep the default image
                             e.printStackTrace();
                         }
                     }
-
-                    // Set interests and looking for fields if available
-                    // These might be new fields, so handle gracefully
-                    // editInterest.setText(user.getInterests());
-                    // editLookingFor.setText(user.getLookingFor());
-
                 } else {
-                    // Handle error case
                     textName.setText("Error loading");
                     textGender.setText("Error loading");
                     textLanguages.setText("Error loading");
@@ -136,21 +159,12 @@ public class ProfileReviewActivity extends AppCompatActivity {
                 }
             });
         } else {
-            // Handle no user case
             textName.setText("Not available");
             textGender.setText("Not available");
             textLanguages.setText("Not available");
             textEmail.setText("Not available");
             textBirthDate.setText("Not available");
         }
-
-        // Set up click listeners
-        btnBack.setOnClickListener(v -> finish());
-
-        uploadButton.setOnClickListener(v -> {
-            // TODO: Implement photo upload functionality
-            // This could open gallery/camera picker
-        });
     }
 
 }
