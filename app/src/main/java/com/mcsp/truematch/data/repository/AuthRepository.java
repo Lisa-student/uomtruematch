@@ -33,4 +33,16 @@ public class AuthRepository {
         authDataSource.logout();
     }
 
+    public Task<Void> reauthenticateUser(String email, String password) {
+        return authDataSource.reauthenticateUser(email, password);
+    }
+
+    public Task<Void> updatePassword(String newPassword) {
+        return authDataSource.updatePassword(newPassword);
+    }
+
+    public Task<Void> updateEmail(String newEmail) {
+        return authDataSource.updateEmail(newEmail);
+    }
+
 }

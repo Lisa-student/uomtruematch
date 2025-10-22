@@ -62,6 +62,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
         ImageView uploadButton = findViewById(R.id.uploadButton);
         LinearLayout nameRow = findViewById(R.id.nameRow);
         LinearLayout genderRow = findViewById(R.id.genderRow);
+        LinearLayout emailRow = findViewById(R.id.emailRow);
         textName = findViewById(R.id.textName);
         textGender = findViewById(R.id.textGender);
         textLanguages = findViewById(R.id.textLanguages);
@@ -93,6 +94,12 @@ public class ProfileReviewActivity extends AppCompatActivity {
         // Gender row click listener to open ProfileEditGenderActivity
         genderRow.setOnClickListener(v -> {
             Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditGenderActivity.class);
+            startActivity(intent);
+        });
+
+        // Email row click listener to open ProfileEditEmailActivity
+        emailRow.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditEmailActivity.class);
             startActivity(intent);
         });
 
@@ -200,7 +207,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
 //PW: chloe123
 
 //Ethan Walker (male)
-//EmAail: ethan@mail.com
+//Email: ethan@mail.com
 //PW: ethan123
 
 //Olivia Papadopoulos (female)
