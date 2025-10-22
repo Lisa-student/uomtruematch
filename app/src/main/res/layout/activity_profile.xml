@@ -88,7 +88,7 @@
                     android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_file_upload_24"
-                    android:tint="#FFFFFF" />
+                    app:tint="#FFFFFF" />
             </FrameLayout>
 
             <!-- Profile Info Section -->
@@ -111,7 +111,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -144,7 +145,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -177,7 +179,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -211,7 +214,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
                     android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -244,7 +248,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="32dp"
                     android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
                         android:layout_width="0dp"

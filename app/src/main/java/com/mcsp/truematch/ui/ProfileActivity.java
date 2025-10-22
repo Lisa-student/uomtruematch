@@ -1,7 +1,10 @@
 package com.mcsp.truematch.ui;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Base64;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -108,6 +111,20 @@ public class ProfileActivity extends AppCompatActivity {
                         editDescription.setText(user.getBiography());
                     }
 
+                    // Load profile picture from base64
+                    if (user.getProfilePictureBase64() != null && !user.getProfilePictureBase64().isEmpty()) {
+                        try {
+                            byte[] decodedBytes = Base64.decode(user.getProfilePictureBase64(), Base64.DEFAULT);
+                            Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                            if (bitmap != null) {
+                                profileImage.setImageBitmap(bitmap);
+                            }
+                        } catch (Exception e) {
+                            // If decoding fails, keep the default image
+                            e.printStackTrace();
+                        }
+                    }
+
                     // Set interests and looking for fields if available
                     // These might be new fields, so handle gracefully
                     // editInterest.setText(user.getInterests());
@@ -158,5 +175,26 @@ public class ProfileActivity extends AppCompatActivity {
 
 }
 // sample user
-// k.cleres@icloud.com
-// poppers1234
+//Luke Harris (male)
+//Email: luke@mail.com
+//PW: luke1234
+
+//Mia Patel (female)
+//Email: mia@mail.com
+//PW: mia12345
+
+//Jack Nguyen (male)
+//Email: jack@mail.com
+//PW: jack1234
+
+//Chloe Martin (female)
+//Email: chloe@mail.com
+//PW: chloe123
+
+//Ethan Walker (male)
+//EmAail: ethan@mail.com
+//PW: ethan123
+
+//Olivia Papadopoulos (female)
+//Email: olivia@mail.com
+//PW: olivia12
