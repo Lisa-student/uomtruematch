@@ -6,13 +6,12 @@ import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.util.Base64;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseUser;
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
@@ -22,18 +21,19 @@ import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.auth.LoginActivity;
+import com.mcsp.truematch.ui.chats.ChatListActivity;
+import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
+import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
+import com.mcsp.truematch.ui.likes.LikeListActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
-import androidx.activity.OnBackPressedCallback;
-
-
 public class ProfileActivity extends AppCompatActivity {
 
-    public static final String EXTRA_USER_ID = "extra_user_id";
     private AuthRepository authRepository;
     private UserRepository userRepository;
+    private BottomNavigationView bottomNavigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,28 +44,22 @@ public class ProfileActivity extends AppCompatActivity {
         userRepository = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
 
         // UI Elements
-        ImageButton btnBack = findViewById(R.id.btnBack);
-        btnBack.setOnClickListener(v -> finish());
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { finish(); }
-        });
         ImageView profileImage = findViewById(R.id.profileImage);
-        ImageView uploadButton = findViewById(R.id.uploadButton);
         TextView textName = findViewById(R.id.textName);
         TextView textGender = findViewById(R.id.textGender);
         TextView textLanguages = findViewById(R.id.textLanguages);
         TextView textEmail = findViewById(R.id.textEmail);
         TextView textBirthDate = findViewById(R.id.textBirthDate);
-        EditText editDescription = findViewById(R.id.editDescription);
-        EditText editInterest = findViewById(R.id.editInterest);
-        EditText editLookingFor = findViewById(R.id.editLookingFor);
-        Button btnEdit = findViewById(R.id.btnEdit);
+        TextView textDescription = findViewById(R.id.textDescription);
+        Button btnEditInfo = findViewById(R.id.btnEditInfo);
         Button btnLogout = findViewById(R.id.btnLogout);
+        bottomNavigation = findViewById(R.id.bottomNavigation);
 
-        FirebaseUser currentUser = authRepository.getCurrentUser();
+        // Set up bottom navigation
+        setupBottomNavigation();
 
         // Load user data
+        FirebaseUser currentUser = authRepository.getCurrentUser();
         if (currentUser != null) {
             String userId = currentUser.getUid();
 
@@ -92,7 +86,6 @@ public class ProfileActivity extends AppCompatActivity {
                         textLanguages.setText("Not set");
                     }
 
-                    // Set email
                     if (user.getEmail() != null) {
                         textEmail.setText(user.getEmail());
                     } else {
@@ -106,9 +99,10 @@ public class ProfileActivity extends AppCompatActivity {
                         textBirthDate.setText("Not set");
                     }
 
-                    // Set form field data
-                    if (user.getBiography() != null) {
-                        editDescription.setText(user.getBiography());
+                    if (user.getBiography() != null && !user.getBiography().isEmpty()) {
+                        textDescription.setText(user.getBiography());
+                    } else {
+                        textDescription.setText("No description");
                     }
 
                     // Load profile picture from base64
@@ -120,81 +114,79 @@ public class ProfileActivity extends AppCompatActivity {
                                 profileImage.setImageBitmap(bitmap);
                             }
                         } catch (Exception e) {
-                            // If decoding fails, keep the default image
                             e.printStackTrace();
                         }
                     }
-
-                    // Set interests and looking for fields if available
-                    // These might be new fields, so handle gracefully
-                    // editInterest.setText(user.getInterests());
-                    // editLookingFor.setText(user.getLookingFor());
-
                 } else {
-                    // Handle error case
-                    textName.setText("Error loading");
+                    textName.setText("Error loading profile");
                     textGender.setText("Error loading");
                     textLanguages.setText("Error loading");
                     textEmail.setText("Error loading");
                     textBirthDate.setText("Error loading");
+                    textDescription.setText("Error loading");
                 }
             });
         } else {
-            // Handle no user case
             textName.setText("Not available");
             textGender.setText("Not available");
             textLanguages.setText("Not available");
             textEmail.setText("Not available");
             textBirthDate.setText("Not available");
+            textDescription.setText("Not available");
         }
 
-        // Set up click listeners
-        btnBack.setOnClickListener(v -> finish());
-
-        uploadButton.setOnClickListener(v -> {
-            // TODO: Implement photo upload functionality
-            // This could open gallery/camera picker
+        // Edit Info button click listener
+        btnEditInfo.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, ProfileReviewActivity.class);
+            startActivity(intent);
         });
 
-        btnEdit.setOnClickListener(v -> {
-            // TODO: Implement edit profile functionality
-            // This could open edit profile activity or enable inline editing
-        });
-
+        // Logout button click listener
         btnLogout.setOnClickListener(v -> {
             authRepository.logout();
-            Intent intent = new Intent(this, LoginActivity.class);
+            Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         });
-
-
-
     }
 
+    private void setupBottomNavigation() {
+        bottomNavigation.setSelectedItemId(R.id.nav_profile);
+
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_dates) {
+                startActivity(new Intent(this, DateScheduleListActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (id == R.id.nav_likes) {
+                startActivity(new Intent(this, LikeListActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (id == R.id.nav_discovery) {
+                startActivity(new Intent(this, DiscoveryActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (id == R.id.nav_chats) {
+                startActivity(new Intent(this, ChatListActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (id == R.id.nav_profile) {
+                return true; // Current page
+            }
+            return false;
+        });
+
+        bottomNavigation.setOnItemReselectedListener(item -> { /* no-op */ });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Ensure the correct navigation item is selected when returning to this activity
+        if (bottomNavigation != null) {
+            bottomNavigation.setSelectedItemId(R.id.nav_profile);
+        }
+    }
 }
-// sample user
-//Luke Harris (male)
-//Email: luke@mail.com
-//PW: luke1234
-
-//Mia Patel (female)
-//Email: mia@mail.com
-//PW: mia12345
-
-//Jack Nguyen (male)
-//Email: jack@mail.com
-//PW: jack1234
-
-//Chloe Martin (female)
-//Email: chloe@mail.com
-//PW: chloe123
-
-//Ethan Walker (male)
-//EmAail: ethan@mail.com
-//PW: ethan123
-
-//Olivia Papadopoulos (female)
-//Email: olivia@mail.com
-//PW: olivia12

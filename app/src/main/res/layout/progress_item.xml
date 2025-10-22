@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <!-- Label -->
+    <TextView
+        android:id="@+id/progressLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="sleep"
+        android:textColor="@android:color/black"
+        android:textSize="20sp" />
+
+    <!-- Progress Bar Container -->
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="6dp"
+        android:layout_weight="2.7"
+        android:layout_marginStart="16dp">
+
+        <!-- Background Track -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/progress_bar_background" />
+
+        <!-- Filled Progress -->
+        <View
+            android:id="@+id/progressFilled"
+            android:layout_width="6dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/progress_bar_filled" />
+    </FrameLayout>
+
+</LinearLayout>

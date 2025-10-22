@@ -55,6 +55,7 @@
         <activity android:name=".ui.auth.RegisterActivity" />
         <activity android:name=".ui.auth.LoginActivity" />
         <activity android:name=".ui.ProfileActivity" />
+        <activity android:name=".ui.ProfileReviewActivity" />
         <activity android:name=".ui.LanguageActivity" />
         <activity android:name=".ui.TagsActivity" />
         <activity android:name=".ui.RegisterFinalActivity" />

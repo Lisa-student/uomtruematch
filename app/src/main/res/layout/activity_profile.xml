@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -11,42 +10,37 @@
         android:layout_height="match_parent"
         android:background="@drawable/profile_gradient_background" />
 
-    <!-- 内容区（原来整块 ScrollView） -->
+    <!-- Main Content -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:paddingBottom="80dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="32dp">
 
-            <!-- 注意：这里不再放 btnBack（已移到最外层悬浮） -->
-
             <!-- Main Content Card -->
-
-            <!-- Profile Image with Circle Mask -->
-
             <View
                 android:id="@+id/mainContentCard"
-                android:layout_width="411dp"
-                android:layout_height="1237dp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="25dp"
-                android:layout_marginTop="140dp"
+                android:layout_marginTop="100dp"
                 android:layout_marginEnd="25dp"
+                android:minHeight="800dp"
                 android:background="@drawable/profile_card_background"
-                android:clickable="false"
-                android:focusable="false"
-                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="1.0" />
+                app:layout_constraintTop_toTopOf="parent" />
 
+            <!-- Profile Image with Circle Mask -->
             <FrameLayout
+                android:id="@+id/profileImageContainer"
                 android:layout_width="104dp"
                 android:layout_height="104dp"
-                android:layout_marginTop="65dp"
+                android:layout_marginTop="50dp"
                 android:elevation="6dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -68,38 +62,14 @@
                     android:background="@drawable/circle_border" />
             </FrameLayout>
 
-            <!-- Upload Button -->
-            <FrameLayout
-                android:layout_width="280dp"
-                android:layout_height="120dp"
-                android:layout_marginTop="600dp"
-                android:background="@drawable/rounded_box_background"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/uploadButton"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/upload_button_background"
-                    android:contentDescription="Upload photo"
-                    android:padding="12dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_file_upload_24"
-                    app:tint="#FFFFFF" />
-            </FrameLayout>
-
             <!-- Profile Info Section -->
-
             <LinearLayout
                 android:id="@+id/profileInfoContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="18dp"
-                android:layout_marginTop="235dp"
-                android:layout_marginEnd="18dp"
+                android:layout_marginStart="40dp"
+                android:layout_marginTop="200dp"
+                android:layout_marginEnd="40dp"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -127,16 +97,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="Zoe"
+                        android:text="Loading..."
                         android:textColor="@android:color/black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
 
                 <!-- Gender Row -->
@@ -161,16 +125,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="Female"
+                        android:text="Loading..."
                         android:textColor="@android:color/black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
 
                 <!-- Language Row -->
@@ -195,18 +153,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="English"
+                        android:text="Loading..."
                         android:textColor="@android:color/black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
-
 
                 <!-- Email Row -->
                 <LinearLayout
@@ -230,16 +181,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="email@example.com"
+                        android:text="Loading..."
                         android:textColor="@android:color/black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
 
                 <!-- Birthday Row -->
@@ -264,160 +209,69 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="2"
-                        android:text="2000-01-01"
+                        android:text="Loading..."
                         android:textColor="@android:color/black"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:rotation="90"
-                        android:src="@drawable/ic_keyboard_arrow_up_24" />
                 </LinearLayout>
 
-            </LinearLayout>
+                <!-- Description Section -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:text="Description"
+                    android:textColor="@android:color/black"
+                    android:textSize="16sp" />
 
-            <!-- Form Fields Section -->
-            <LinearLayout
-                android:id="@+id/formFieldsContainer"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="813dp"
-                android:layout_marginEnd="20dp"
-                android:orientation="vertical"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <!-- Description Field -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/textDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="32dp"
-                    android:orientation="vertical">
+                    android:background="@drawable/form_field_background"
+                    android:minHeight="80dp"
+                    android:padding="16dp"
+                    android:text="Loading..."
+                    android:textColor="@android:color/black"
+                    android:textSize="15sp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Description"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp" />
-
-                    <EditText
-                        android:id="@+id/editDescription"
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:background="@drawable/form_field_background"
-                        android:gravity="top|start"
-                        android:hint="e.g. # 180cm #Architect #Scorpio"
-                        android:inputType="textMultiLine"
-                        android:padding="16dp"
-                        android:textColorHint="#b3b3b3"
-                        android:textSize="15sp" />
-                </LinearLayout>
-
-                <!-- Interest Field -->
-                <LinearLayout
+                <!-- Edit Info Button -->
+                <Button
+                    android:id="@+id/btnEditInfo"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="32dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="Interest"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp" />
-
-                    <EditText
-                        android:id="@+id/editInterest"
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:background="@drawable/form_field_background"
-                        android:gravity="top|start"
-                        android:hint="e.g. # Photography #Cooking"
-                        android:inputType="textMultiLine"
-                        android:padding="16dp"
-                        android:textColorHint="#b3b3b3"
-                        android:textSize="15sp" />
-                </LinearLayout>
-
-                <!-- Looking For Field -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="32dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="I'm looking for someone who's"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp" />
-
-                    <EditText
-                        android:id="@+id/editLookingFor"
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:background="@drawable/form_field_background"
-                        android:gravity="top|start"
-                        android:hint="e.g. #Work out regularly #Loves travelling"
-                        android:inputType="textMultiLine"
-                        android:padding="16dp"
-                        android:textColorHint="#b3b3b3"
-                        android:textSize="15sp" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEdit"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="56dp"
                     android:layout_marginTop="16dp"
-                    android:text="Edit Profile"
-                    android:textAllCaps="false"
-                    android:textColor="@color/btn_text_primary"
-                    android:textSize="18sp"
-                    app:backgroundTint="@color/btn_primary_colors"
-                    app:cornerRadius="24dp"
-                    app:elevation="10dp" />
+                    android:backgroundTint="@color/purple_500"
+                    android:text="Edit Info"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
+                <!-- Logout Button -->
+                <Button
                     android:id="@+id/btnLogout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="56dp"
                     android:layout_marginTop="16dp"
+                    android:backgroundTint="@android:color/darker_gray"
                     android:text="Logout"
-                    android:textAllCaps="false"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    app:backgroundTint="@android:color/darker_gray"
-                    app:cornerRadius="24dp"
-                    app:elevation="10dp" />
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
             </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <!-- 悬浮返回按钮：永远在最上层 -->
-    <ImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="48dp"
-        android:layout_gravity="start|top"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Go back"
-        android:src="@drawable/ic_arrow_back_24"
-        android:clickable="true"
-        android:focusable="true"
-        android:elevation="24dp"
-        android:translationZ="24dp" />
-</FrameLayout>
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@android:color/white"
+        app:menu="@menu/menu_bottom_nav" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
