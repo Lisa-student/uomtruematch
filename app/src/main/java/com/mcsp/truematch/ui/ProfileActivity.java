@@ -26,9 +26,6 @@ import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 import com.mcsp.truematch.ui.likes.LikeListActivity;
 
-import java.text.SimpleDateFormat;
-import java.util.Locale;
-
 public class ProfileActivity extends AppCompatActivity {
 
     private AuthRepository authRepository;
@@ -45,12 +42,18 @@ public class ProfileActivity extends AppCompatActivity {
 
         // UI Elements
         ImageView profileImage = findViewById(R.id.profileImage);
-        TextView textName = findViewById(R.id.textName);
-        TextView textGender = findViewById(R.id.textGender);
-        TextView textLanguages = findViewById(R.id.textLanguages);
-        TextView textEmail = findViewById(R.id.textEmail);
-        TextView textBirthDate = findViewById(R.id.textBirthDate);
-        TextView textDescription = findViewById(R.id.textDescription);
+        TextView textAppUsageScore = findViewById(R.id.textAppUsageScore);
+        TextView textDataActivityScore = findViewById(R.id.textDataActivityScore);
+        TextView textDistanceWalkScore = findViewById(R.id.textDistanceWalkScore);
+        TextView textMobilityScore = findViewById(R.id.textMobilityScore);
+        TextView textSleepScore = findViewById(R.id.textSleepScore);
+        TextView textSocialMediaScore = findViewById(R.id.textSocialMediaScore);
+        android.widget.ProgressBar progressAppUsage = findViewById(R.id.progressAppUsage);
+        android.widget.ProgressBar progressDataActivity = findViewById(R.id.progressDataActivity);
+        android.widget.ProgressBar progressDistanceWalk = findViewById(R.id.progressDistanceWalk);
+        android.widget.ProgressBar progressMobility = findViewById(R.id.progressMobility);
+        android.widget.ProgressBar progressSleep = findViewById(R.id.progressSleep);
+        android.widget.ProgressBar progressSocialMedia = findViewById(R.id.progressSocialMedia);
         Button btnEditInfo = findViewById(R.id.btnEditInfo);
         Button btnLogout = findViewById(R.id.btnLogout);
         bottomNavigation = findViewById(R.id.bottomNavigation);
@@ -67,44 +70,6 @@ public class ProfileActivity extends AppCompatActivity {
                 if (task.isSuccessful() && task.getResult() != null) {
                     UserDto user = task.getResult();
 
-                    // Update profile info
-                    String fullName = "";
-                    if (user.getFirstName() != null && user.getLastName() != null) {
-                        fullName = user.getFirstName() + " " + user.getLastName();
-                    } else if (user.getFirstName() != null) {
-                        fullName = user.getFirstName();
-                    } else {
-                        fullName = "Name not set";
-                    }
-                    textName.setText(fullName);
-
-                    textGender.setText(user.getGender() != null ? user.getGender() : "Not set");
-
-                    if (user.getLanguages() != null && !user.getLanguages().isEmpty()) {
-                        textLanguages.setText(String.join(", ", user.getLanguages()));
-                    } else {
-                        textLanguages.setText("Not set");
-                    }
-
-                    if (user.getEmail() != null) {
-                        textEmail.setText(user.getEmail());
-                    } else {
-                        textEmail.setText("Not set");
-                    }
-
-                    if (user.getBirthDate() != null) {
-                        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                        textBirthDate.setText(dateFormat.format(user.getBirthDate()));
-                    } else {
-                        textBirthDate.setText("Not set");
-                    }
-
-                    if (user.getBiography() != null && !user.getBiography().isEmpty()) {
-                        textDescription.setText(user.getBiography());
-                    } else {
-                        textDescription.setText("No description");
-                    }
-
                     // Load profile picture from base64
                     if (user.getProfilePictureBase64() != null && !user.getProfilePictureBase64().isEmpty()) {
                         try {
@@ -117,23 +82,17 @@ public class ProfileActivity extends AppCompatActivity {
                             e.printStackTrace();
                         }
                     }
-                } else {
-                    textName.setText("Error loading profile");
-                    textGender.setText("Error loading");
-                    textLanguages.setText("Error loading");
-                    textEmail.setText("Error loading");
-                    textBirthDate.setText("Error loading");
-                    textDescription.setText("Error loading");
                 }
             });
-        } else {
-            textName.setText("Not available");
-            textGender.setText("Not available");
-            textLanguages.setText("Not available");
-            textEmail.setText("Not available");
-            textBirthDate.setText("Not available");
-            textDescription.setText("Not available");
         }
+
+        // Set sample metric scores (replace with actual data later)
+        setMetricScore(textAppUsageScore, progressAppUsage, 75);
+        setMetricScore(textDataActivityScore, progressDataActivity, 82);
+        setMetricScore(textDistanceWalkScore, progressDistanceWalk, 68);
+        setMetricScore(textMobilityScore, progressMobility, 90);
+        setMetricScore(textSleepScore, progressSleep, 55);
+        setMetricScore(textSocialMediaScore, progressSocialMedia, 45);
 
         // Edit Info button click listener
         btnEditInfo.setOnClickListener(v -> {
@@ -149,6 +108,11 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+    }
+
+    private void setMetricScore(TextView scoreTextView, android.widget.ProgressBar progressBar, int score) {
+        scoreTextView.setText(score + "/100");
+        progressBar.setProgress(score);
     }
 
     private void setupBottomNavigation() {
