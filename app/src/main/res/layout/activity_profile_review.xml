@@ -336,7 +336,10 @@
                         android:inputType="textMultiLine"
                         android:padding="16dp"
                         android:textColorHint="#b3b3b3"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:cursorVisible="false" />
                 </LinearLayout>
 
             </LinearLayout>

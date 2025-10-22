@@ -117,6 +117,12 @@ public class ProfileReviewActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Description field click listener to open ProfileEditDescriptionActivity
+        editDescription.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditDescriptionActivity.class);
+            startActivity(intent);
+        });
+
         loadUserData();
     }
 
