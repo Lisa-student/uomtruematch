@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -49,7 +50,7 @@ public class ChatActivity extends AppCompatActivity {
     private ChatRepository chatRepository;
     private String currentUserId;
     private String otherUserId;
-    private String otherUserName; // 可能从 intent 传入；若为空则再查库
+    private String otherUserName;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,7 +60,6 @@ public class ChatActivity extends AppCompatActivity {
         chatRepository = new ChatRepository();
         currentUserId = SessionManager.getLoggedInUser().getUid();
 
-        // ===== 获取参数 =====
         otherUserId = getIntent().getStringExtra("receiverId");
         otherUserName = getIntent().getStringExtra("receiverName");
         if (otherUserId == null || otherUserId.isEmpty()) {
@@ -67,7 +67,7 @@ public class ChatActivity extends AppCompatActivity {
             return;
         }
 
-        // ===== 绑定 Header 视图 =====
+        // header
         btnBack     = findViewById(R.id.btnBack);
         btnSchedule = findViewById(R.id.btnSchedule);
         tvTitleName = findViewById(R.id.tvTitleName);
@@ -122,26 +122,24 @@ public class ChatActivity extends AppCompatActivity {
             });
         }
 
-        // ===== 绑定聊天主体视图（只初始化一次） =====
+        // body
         recyclerView = findViewById(R.id.recyclerChat);
         inputMessage = findViewById(R.id.inputMessage);
         btnSend      = findViewById(R.id.btnSend);
 
         adapter = new ChatAdapter(currentUserId);
         LinearLayoutManager lm = new LinearLayoutManager(this);
-        lm.setStackFromEnd(true); // 打开页面时默认滚到底
+        lm.setStackFromEnd(true);
         recyclerView.setLayoutManager(lm);
         recyclerView.setAdapter(adapter);
         adapter.setInviteActionListener(new ChatAdapter.OnInviteActionListener() {
             @Override public void onViewDetails(@NonNull MessageDto msg) {
-                // 展开为图三
                 if (msg.getInviteId() != null) {
                     adapter.setInviteExpanded(msg.getInviteId(), true);
                 }
             }
 
             @Override public void onEditDate(@NonNull MessageDto msg) {
-                // 跳回“发送/编辑”页，预填时间地点
                 Intent i = new Intent(ChatActivity.this, DateScheduleActivity.class);
                 i.putExtra("receiverId", otherUserId);
                 i.putExtra("receiverName", otherUserName);
@@ -156,25 +154,48 @@ public class ChatActivity extends AppCompatActivity {
             }
 
             @Override public void onAccept(@NonNull MessageDto msg) {
-                // TODO: chatRepository.respondToDateInvite(msg.getInviteId(), "accepted", currentUserId, otherUserId, cb)
+                if (msg.getInviteId() == null) return;
+                chatRepository.respondToDateInvite(
+                        currentUserId,
+                        otherUserId,
+                        msg.getInviteId(),
+                        true,
+                        e -> {
+                            if (e != null) {
+                                Toast.makeText(ChatActivity.this, "Accept failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            } else {
+                                Toast.makeText(ChatActivity.this, "Accepted", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                );
             }
 
             @Override public void onDecline(@NonNull MessageDto msg) {
-                // TODO: chatRepository.respondToDateInvite(msg.getInviteId(), "declined", currentUserId, otherUserId, cb)
+                if (msg.getInviteId() == null) return;
+                chatRepository.respondToDateInvite(
+                        currentUserId,
+                        otherUserId,
+                        msg.getInviteId(),
+                        false,
+                        e -> {
+                            if (e != null) {
+                                Toast.makeText(ChatActivity.this, "Decline failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            } else {
+                                Toast.makeText(ChatActivity.this, "Declined", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                );
             }
 
             @Override public void onCheckIn(@NonNull MessageDto msg) {
-                // 先占位：你可以弹 Toast 即可
-                // Toast.makeText(ChatActivity.this, "Check-in (coming soon)", Toast.LENGTH_SHORT).show();
+                // TODO: 之后补
             }
         });
 
-
-
-        // ===== WindowInsets：自动避开状态栏/挖孔/手势条 =====
-        final View root       = findViewById(R.id.chatRoot);     // ConstraintLayout 根
-        final View headerCard = findViewById(R.id.chatHeader);   // 顶部卡片
-        final View messageBar = findViewById(R.id.messageBar);   // 底部输入栏
+        // WindowInsets
+        final View root       = findViewById(R.id.chatRoot);
+        final View headerCard = findViewById(R.id.chatHeader);
+        final View messageBar = findViewById(R.id.messageBar);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(
@@ -182,7 +203,6 @@ public class ChatActivity extends AppCompatActivity {
                             | WindowInsetsCompat.Type.displayCutout()
                             | WindowInsetsCompat.Type.navigationBars());
 
-            // 顶部：把 header 下移出状态栏/挖孔，并多留 8dp
             if (headerCard != null) {
                 ViewGroup.MarginLayoutParams lp =
                         (ViewGroup.MarginLayoutParams) headerCard.getLayoutParams();
@@ -191,7 +211,6 @@ public class ChatActivity extends AppCompatActivity {
                 headerCard.setLayoutParams(lp);
             }
 
-            // 底部：输入栏避开手势条，并多留 8dp
             if (messageBar != null) {
                 ViewGroup.MarginLayoutParams lp =
                         (ViewGroup.MarginLayoutParams) messageBar.getLayoutParams();
@@ -200,10 +219,10 @@ public class ChatActivity extends AppCompatActivity {
                 messageBar.setLayoutParams(lp);
             }
 
-            return insets; // 不消费，继续传递给子视图
+            return insets;
         });
 
-        // ===== 实时监听消息 =====
+        // 实时消息
         chatRepository.listenForMessages(currentUserId, otherUserId, (snapshots, e) -> {
             if (e != null || snapshots == null) return;
 
@@ -213,17 +232,20 @@ public class ChatActivity extends AppCompatActivity {
                 if (m != null) msgs.add(m);
             }
             adapter.setMessages(msgs);
+
+            // 我发出的最新邀请（用于控制只有它可编辑/展开）
             String latestMyInviteId = null;
             for (int i = msgs.size() - 1; i >= 0; i--) {
                 MessageDto m = msgs.get(i);
                 if ("date_invite".equals(m.getType())
                         && currentUserId.equals(m.getSenderId())) {
-                    latestMyInviteId = m.getInviteId(); // createDateInvite 时写进去的 id
+                    latestMyInviteId = m.getInviteId();
                     break;
                 }
             }
             adapter.setActiveMyInviteId(latestMyInviteId);
 
+            // 我收到的最新邀请（只有它的 Accept/Decline 可点）
             String latestOtherInviteId = null;
             for (int i = msgs.size() - 1; i >= 0; i--) {
                 MessageDto m = msgs.get(i);
@@ -237,10 +259,8 @@ public class ChatActivity extends AppCompatActivity {
             if (!msgs.isEmpty()) recyclerView.scrollToPosition(msgs.size() - 1);
         });
 
-        // 标记已读
         chatRepository.markChatAsRead(chatRepository.getChatId(currentUserId, otherUserId));
 
-        // 发送消息
         btnSend.setOnClickListener(v -> {
             String text = inputMessage.getText().toString().trim();
             if (!text.isEmpty()) {

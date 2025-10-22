@@ -123,26 +123,36 @@ public class DateScheduleListActivity extends AppCompatActivity {
         merged.addAll(cacheInviter);
         merged.addAll(cacheInvitee);
 
-        // 过滤规则：
-        //  - 我是发送方：显示 pending / accepted
-        //  - 我是接收方：仅显示 accepted
+        // 统一过滤规则（更严格）：
+        // - status 只允许：accepted
+        // - 另外：我作为发送方，可以额外看到 pending（等待对方回应）
+        // - 任何 declined / expired / null / 其他状态 —— 都完全不显示
         List<DocumentSnapshot> filtered = new ArrayList<>();
         for (DocumentSnapshot d : merged) {
             String inviterId = d.getString("inviterId");
             String inviteeId = d.getString("inviteeId");
             String status = safeLower(d.getString("status"));
 
-            if (inviterId == null || inviteeId == null || status == null) continue;
+            if (inviterId == null || inviteeId == null) continue;
 
-            if (me.equals(inviterId)) {
-                if ("pending".equals(status) || "accepted".equals(status)) {
-                    filtered.add(d);
+            boolean isMeInviter = me.equals(inviterId);
+            boolean isMeInvitee = me.equals(inviteeId);
+
+            if (!isMeInviter && !isMeInvitee) continue; // 防守式
+
+            // 显式排除：null / declined / expired / 其他未知
+            if (status == null) continue;
+            if ("declined".equals(status) || "expired".equals(status)) continue;
+
+            if ("accepted".equals(status)) {
+                filtered.add(d); // 双方都显示
+            } else if ("pending".equals(status)) {
+                if (isMeInviter) {
+                    filtered.add(d); // 仅发送方看到 pending
                 }
-            } else if (me.equals(inviteeId)) {
-                if ("accepted".equals(status)) {
-                    filtered.add(d);
-                }
+                // 接收方 pending 不显示（他在聊天里操作即可）
             }
+            // 其他状态一律忽略
         }
 
         // 按 updatedAt 倒序
@@ -212,10 +222,11 @@ public class DateScheduleListActivity extends AppCompatActivity {
 
             tvTime.setText(time == null ? "-" : time);
             tvPlace.setText(place == null ? "-" : place);
+
+            // 这里只会出现 pending/accepted（已过滤掉 declined/expired）
             applyStatusChip(tvStatus, status, itemView.getContext());
 
             String me = SessionManager.getLoggedInUser().getUid();
-            // 列表展示“对方”的名字与头像
             String otherId = me.equals(inviterId) ? inviteeId : inviterId;
             if (otherId == null || otherId.isEmpty()) {
                 tvName.setText("Unknown");
@@ -248,7 +259,7 @@ public class DateScheduleListActivity extends AppCompatActivity {
                             img.setImageResource(R.drawable.ic_avatar_placeholder));
         }
 
-        /** 只保留三种状态的样式：pending/accepted/declined */
+        /** 只保留三种样式：pending/accepted，其他不会传到这里 */
         private static void applyStatusChip(@NonNull TextView chip,
                                             String raw,
                                             @NonNull Context ctx) {
@@ -256,10 +267,6 @@ public class DateScheduleListActivity extends AppCompatActivity {
             if ("accepted".equals(s)) {
                 chip.setText("Accepted");
                 chip.setBackgroundResource(R.drawable.bg_chip_accepted);
-                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.white));
-            } else if ("declined".equals(s)) {
-                chip.setText("Declined");
-                chip.setBackgroundResource(R.drawable.bg_chip_declined);
                 chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.white));
             } else {
                 // 默认 pending

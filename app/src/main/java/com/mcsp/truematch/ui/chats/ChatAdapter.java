@@ -27,17 +27,14 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final int TYPE_TEXT_ME           = 1;
     private static final int TYPE_TEXT_OTHER        = 2;
-    private static final int TYPE_DATE_SENT_COMPACT = 3; // 我发出-收起（Invitation sent + …）
-    private static final int TYPE_DATE_SENT_DETAILS = 4; // 我发出-展开（Time/Place + Check in）
-    private static final int TYPE_DATE_RECEIVED     = 5; // 我收到（Time/Place + Accept/Decline）
+    private static final int TYPE_DATE_SENT_COMPACT = 3; // 我发出-收起
+    private static final int TYPE_DATE_SENT_DETAILS = 4; // 我发出-展开
+    private static final int TYPE_DATE_RECEIVED     = 5; // 我收到
 
     private final String myUid;
     private List<MessageDto> data = new ArrayList<>();
 
-    /** 记录哪些 inviteId 处于“展开”状态（仅对发送方生效） */
     private final Set<String> expandedInviteIds = new HashSet<>();
-
-    /** 当前唯一允许交互的“我发出的邀请”的 id（旧的将自动变灰且不可点） */
     private String activeMyInviteId = null;
     private String activeOtherInviteId = null;
     public void setActiveOtherInviteId(String id) {
@@ -52,10 +49,8 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
-    /** 设置唯一有效的邀请 id；可选：清理其他展开状态，仅保留这一条 */
     public void setActiveMyInviteId(String inviteId) {
         this.activeMyInviteId = inviteId;
-        // 仅保留当前有效的展开（可按需注释掉）
         if (inviteId != null) {
             expandedInviteIds.clear();
             expandedInviteIds.add(inviteId);
@@ -63,20 +58,18 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
-    /** 外部控制展开/收起某个邀请 */
     public void setInviteExpanded(@NonNull String inviteId, boolean expanded) {
         if (expanded) expandedInviteIds.add(inviteId);
         else expandedInviteIds.remove(inviteId);
         notifyDataSetChanged();
     }
 
-    /** 回调：交互事件 */
     public interface OnInviteActionListener {
-        void onViewDetails(@NonNull MessageDto inviteMsg); // “…” → 展开
-        void onEditDate(@NonNull MessageDto inviteMsg);    // 展开卡片点击 → 去编辑
+        void onViewDetails(@NonNull MessageDto inviteMsg);
+        void onEditDate(@NonNull MessageDto inviteMsg);
         void onAccept(@NonNull MessageDto inviteMsg);
         void onDecline(@NonNull MessageDto inviteMsg);
-        void onCheckIn(@NonNull MessageDto inviteMsg);     // 先占位
+        void onCheckIn(@NonNull MessageDto inviteMsg);
     }
     private OnInviteActionListener inviteListener;
     public void setInviteActionListener(OnInviteActionListener l) { this.inviteListener = l; }
@@ -134,7 +127,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     @Override public int getItemCount() { return data.size(); }
 
-    /** 当前消息是否为“我发出的且为唯一有效”的邀请 */
     private boolean isMyInviteActive(MessageDto m) {
         return "date_invite".equals(m.getType())
                 && m.getSenderId() != null
@@ -145,7 +137,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     // ================== 各种 ViewHolder ==================
 
-    /** 文本消息（通用） */
     static class TextVH extends RecyclerView.ViewHolder {
         TextView tvMessage, tvTime;
         TextVH(@NonNull View itemView) {
@@ -159,7 +150,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-    /** 我发出 - 收起（Invitation sent ! + … + waiting） */
+    /** 我发出 - 收起 */
     static class SentCompactVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation, tvWaiting;
         View btnMore;
@@ -168,7 +159,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             super(itemView);
             tvTime     = itemView.findViewById(R.id.tvInviteTime);
             tvLocation = itemView.findViewById(R.id.tvInviteLocation);
-            tvWaiting  = itemView.findViewById(R.id.tvWaiting); // 可为空
+            tvWaiting  = itemView.findViewById(R.id.tvWaiting);
             btnMore    = itemView.findViewById(R.id.btnMore);
         }
 
@@ -179,9 +170,21 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             if (tvTime != null)     tvTime.setText("Time: " + time);
             if (tvLocation != null) tvLocation.setText("Location: " + loc);
-            if (tvWaiting != null)  tvWaiting.setVisibility(View.VISIBLE);
 
-            // 置灰与禁用
+            // 根据消息 status 显示“waiting/accepted/declined”
+            String status = m.getStatus() == null ? "pending" : m.getStatus().toLowerCase(Locale.ROOT);
+            if (tvWaiting != null) {
+                tvWaiting.setVisibility(View.VISIBLE);
+                if ("accepted".equals(status)) {
+                    tvWaiting.setText("Accepted");
+                } else if ("declined".equals(status)) {
+                    tvWaiting.setText("Declined");
+                } else {
+                    tvWaiting.setText("waiting for response...");
+                }
+            }
+
+            // 置灰与禁用（只有当前有效邀请可交互）
             itemView.setAlpha(enabled ? 1f : 0.45f);
             if (btnMore != null) {
                 btnMore.setEnabled(enabled);
@@ -200,11 +203,11 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-    /** 我发出 - 展开（Time/Place + Check in 占位；整卡可点击去编辑） */
+    /** 我发出 - 展开 */
     static class SentDetailsVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation;
         View btnCheckIn;
-        View clickableCard; // 整卡点击去编辑
+        View clickableCard;
 
         SentDetailsVH(@NonNull View itemView) {
             super(itemView);
@@ -223,7 +226,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (tvTime != null)     tvTime.setText(time);
             if (tvLocation != null) tvLocation.setText(loc);
 
-            // 置灰与禁用
             itemView.setAlpha(enabled ? 1f : 0.45f);
 
             if (btnCheckIn != null) {
@@ -255,9 +257,19 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (tvTime != null)     tvTime.setText(time);
             if (tvLocation != null) tvLocation.setText(loc);
 
+            String status = m.getStatus() == null ? "pending" : m.getStatus().toLowerCase(Locale.ROOT);
+
+            // 如果这条邀请已经被处理（accepted/declined），按钮禁用
+            if (!"pending".equals(status)) {
+                itemView.setAlpha(0.5f);
+                if (btnAccept != null) { btnAccept.setEnabled(false); btnAccept.setOnClickListener(null); }
+                if (btnDecline != null){ btnDecline.setEnabled(false); btnDecline.setOnClickListener(null); }
+                return;
+            }
+
             boolean isLatest = m.getInviteId() != null && m.getInviteId().equals(activeOtherInviteId);
 
-            // 只有“最新收到的”可操作；更早的置灰 & 禁用
+            // 只有“最新收到”的 pending 可操作
             itemView.setAlpha(isLatest ? 1.0f : 0.5f);
             if (btnAccept != null) {
                 btnAccept.setEnabled(isLatest);
@@ -270,8 +282,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-
-    // =============== 小工具：时间格式化（文本消息用） ===============
     private static String formatTime(Timestamp ts) {
         if (ts == null) return "";
         try {

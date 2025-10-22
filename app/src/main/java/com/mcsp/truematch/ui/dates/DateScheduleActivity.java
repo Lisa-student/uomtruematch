@@ -24,12 +24,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * 发送 Date 邀请页：
- * 1) DateRepository：过期旧 pending + 新建 pending（返回 inviteId）
- * 2) 往 chats/{chatId}/messages 写 type="date_invite" 的消息（携带 inviteId/time/location）
- * 3) 更新 chats 根文档（lastMessage / unreadBy / lastTimestamp）
- */
 public class DateScheduleActivity extends AppCompatActivity {
 
     private String receiverId, receiverName;
@@ -58,7 +52,6 @@ public class DateScheduleActivity extends AppCompatActivity {
         EditText etLocation = findViewById(R.id.etLocation);
         Button btnSend = findViewById(R.id.btnSendSchedule);
 
-        // 从详情卡“编辑”回填（可选）
         etTime.setText(getIntent().getStringExtra("prefill_time"));
         etLocation.setText(getIntent().getStringExtra("prefill_place"));
 
@@ -75,13 +68,11 @@ public class DateScheduleActivity extends AppCompatActivity {
                 return;
             }
 
-            // 1) 过期旧 + 新建 pending，并拿到新 inviteId
             dateRepository.sendInviteAndExpireOldReturnId(
                     inviterId, receiverId, timeText, location,
                     new DateRepository.InviteIdCallback() {
                         @Override
                         public void onSuccess(@NonNull String inviteDocId) {
-                            // 2) 写聊天消息
                             sendDateInviteChatMessage(inviterId, receiverId, inviteDocId, timeText, location);
                         }
                         @Override
@@ -93,7 +84,6 @@ public class DateScheduleActivity extends AppCompatActivity {
         });
     }
 
-    /** 往 chats/{chatId}/messages 写入 date_invite 消息，并更新 chats 根文档 */
     private void sendDateInviteChatMessage(@NonNull String senderId,
                                            @NonNull String receiverId,
                                            @NonNull String inviteDocId,
@@ -108,12 +98,13 @@ public class DateScheduleActivity extends AppCompatActivity {
         msg.put("type",      "date_invite");
         msg.put("text",      "");
         msg.put("timestamp", Timestamp.now());
+        msg.put("inviteId",  inviteDocId);
+        msg.put("status",    "pending");  // ★ 一开始就是 pending
 
         Map<String, Object> date = new HashMap<>();
         date.put("timeIso",  timeIso);
         date.put("location", location);
         msg.put("date", date);
-        msg.put("inviteId", inviteDocId);
 
         chatRef.collection("messages").add(msg)
                 .addOnSuccessListener(doc -> {
@@ -125,7 +116,7 @@ public class DateScheduleActivity extends AppCompatActivity {
                     chatRef.set(chatData, SetOptions.merge())
                             .addOnSuccessListener(unused -> {
                                 toast("Invitation sent");
-                                finish(); // 回到聊天页
+                                finish();
                             })
                             .addOnFailureListener(e -> toast("Chat update failed: " + e.getMessage()));
                 })
