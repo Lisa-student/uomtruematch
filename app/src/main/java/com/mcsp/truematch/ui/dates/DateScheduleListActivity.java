@@ -25,6 +25,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import android.content.Intent;
+import com.mcsp.truematch.ui.dates.QRCheckInActivity;
 
 public class DateScheduleListActivity extends AppCompatActivity {
 
@@ -233,6 +235,17 @@ public class DateScheduleListActivity extends AppCompatActivity {
                 img.setImageResource(R.drawable.ic_avatar_placeholder);
                 return;
             }
+
+            itemView.setOnClickListener(v -> {
+                Intent i = new Intent(v.getContext(), QRCheckInActivity.class);
+                i.putExtra(QRCheckInActivity.EXTRA_INVITE_ID, d.getId());
+                // 直接从 TextView 取当前展示的名字，避免 otherNameHolder
+                i.putExtra(QRCheckInActivity.EXTRA_OTHER_NAME,
+                        tvName.getText() == null ? "Unknown" : tvName.getText().toString());
+                i.putExtra(QRCheckInActivity.EXTRA_TIME,  time  == null ? "" : time);
+                i.putExtra(QRCheckInActivity.EXTRA_PLACE, place == null ? "" : place);
+                v.getContext().startActivity(i);
+            });
 
             FirebaseFirestore.getInstance().collection("users").document(otherId)
                     .get()

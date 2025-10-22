@@ -32,6 +32,8 @@ import java.util.List;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import androidx.annotation.NonNull;
+import android.content.Intent;
+import com.mcsp.truematch.ui.dates.QRCheckInActivity;
 
 public class ChatActivity extends AppCompatActivity {
 
@@ -188,8 +190,28 @@ public class ChatActivity extends AppCompatActivity {
             }
 
             @Override public void onCheckIn(@NonNull MessageDto msg) {
-                // TODO: 之后补
+                // 从消息里拿到 inviteId / time / place
+                String inviteId = msg.getInviteId();
+                String time  = null, place = null;
+                if (msg.getDate() != null) {
+                    Object t = msg.getDate().get("timeIso");
+                    Object p = msg.getDate().get("location");
+                    time  = (t == null) ? "" : String.valueOf(t);
+                    place = (p == null) ? "" : String.valueOf(p);
+                }
+
+                // 跳转到二维码页面
+                Intent i = new Intent(ChatActivity.this, com.mcsp.truematch.ui.dates.QRCheckInActivity.class);
+                i.putExtra(com.mcsp.truematch.ui.dates.QRCheckInActivity.EXTRA_INVITE_ID, inviteId);
+                i.putExtra(com.mcsp.truematch.ui.dates.QRCheckInActivity.EXTRA_OTHER_NAME,
+                        (otherUserName != null && !otherUserName.isEmpty())
+                                ? otherUserName
+                                : (tvTitleName != null ? tvTitleName.getText().toString() : ""));
+                i.putExtra(com.mcsp.truematch.ui.dates.QRCheckInActivity.EXTRA_TIME,  time == null ? "" : time);
+                i.putExtra(com.mcsp.truematch.ui.dates.QRCheckInActivity.EXTRA_PLACE, place == null ? "" : place);
+                startActivity(i);
             }
+
         });
 
         // WindowInsets
