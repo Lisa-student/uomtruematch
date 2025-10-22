@@ -66,6 +66,7 @@
         <activity android:name=".ui.ProfileEditPhotoActivity" />
         <activity android:name=".ui.ProfileEditEmailActivity" />
         <activity android:name=".ui.ProfileEditLanguageActivity" />
+        <activity android:name=".ui.ProfileEditBirthdayActivity" />
         <activity android:name=".ui.LanguageActivity" />
         <activity android:name=".ui.TagsActivity" />
         <activity android:name=".ui.RegisterFinalActivity" />
