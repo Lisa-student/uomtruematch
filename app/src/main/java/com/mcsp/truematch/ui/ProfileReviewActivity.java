@@ -72,9 +72,16 @@ public class ProfileReviewActivity extends AppCompatActivity {
         // Set up click listeners
         btnBack.setOnClickListener(v -> finish());
 
+        // Upload button click listener to open ProfileEditPhotoActivity
         uploadButton.setOnClickListener(v -> {
-            // TODO: Implement photo upload functionality
-            // This could open gallery/camera picker
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditPhotoActivity.class);
+            startActivity(intent);
+        });
+
+        // Profile image click listener to open ProfileEditPhotoActivity
+        profileImage.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileReviewActivity.this, ProfileEditPhotoActivity.class);
+            startActivity(intent);
         });
 
         // Name row click listener to open ProfileEditNameActivity

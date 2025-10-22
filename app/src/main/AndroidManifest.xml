@@ -27,6 +27,11 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
 
+    <!-- Photo/Image permissions -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
 
     <application
         android:allowBackup="true"
@@ -58,6 +63,7 @@
         <activity android:name=".ui.ProfileReviewActivity" />
         <activity android:name=".ui.ProfileEditNameActivity" />
         <activity android:name=".ui.ProfileEditGenderActivity" />
+        <activity android:name=".ui.ProfileEditPhotoActivity" />
         <activity android:name=".ui.LanguageActivity" />
         <activity android:name=".ui.TagsActivity" />
         <activity android:name=".ui.RegisterFinalActivity" />
