@@ -59,21 +59,18 @@ public class TagsActivity extends AppCompatActivity {
         });
 
         // 4) 顶部进度点动画（保持不变）
-        final View dot  = findViewById(R.id.progressDot);
+        final View dot = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override public void onGlobalLayout() {
+                @Override
+                public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    float endFraction = (float)(STEP - 1) / (TOTAL - 1);
+                    float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
-                    float endX   = line.getX() + endFraction * line.getWidth();
+                    float endX = line.getX() + endFraction * line.getWidth();
                     dot.setX(startX - dot.getWidth() * 0.5f);
-                    ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x",
-                            dot.getX(),
-                            endX - dot.getWidth() * 0.5f
-                    );
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f);
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
                     anim.start();

@@ -39,27 +39,32 @@ public class GenderActivity extends AppCompatActivity {
 
         if (reg.gender != null) {
             switch (reg.gender) {
-                case "Male":   rbMale.setChecked(true);   break;
-                case "Female": rbFemale.setChecked(true); break;
-                case "Others": rbOthers.setChecked(true); break;
+                case "Male":
+                    rbMale.setChecked(true);
+                    break;
+                case "Female":
+                    rbFemale.setChecked(true);
+                    break;
+                case "Other":
+                    rbOthers.setChecked(true);
+                    break;
             }
         }
 
 
-        final View dot  = findViewById(R.id.progressDot);
+        final View dot = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override public void onGlobalLayout() {
+                @Override
+                public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     float endFraction = (float) (STEP - 1) / (TOTAL - 1); // [0,1]
                     float startX = line.getX();
-                    float endX   = line.getX() + endFraction * line.getWidth();
+                    float endX = line.getX() + endFraction * line.getWidth();
 
                     dot.setX(startX - dot.getWidth() * 0.5f);
-                    ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f
-                    );
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f);
                     anim.setDuration(700);
                     anim.start();
                 }
@@ -73,12 +78,9 @@ public class GenderActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please select gender", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String gender = checkedId == R.id.rbMale   ? "Male"
-                    : checkedId == R.id.rbFemale ? "Female"
-                    : "Others";
 
 
-            reg.gender = gender;
+            reg.gender = checkedId == R.id.rbMale ? "Male" : checkedId == R.id.rbFemale ? "Female" : "Other";
 
             Intent i = new Intent(this, PhotoActivity.class);
             i.putExtra("reg", reg);

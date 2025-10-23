@@ -49,23 +49,18 @@ public class ThisIsMeActivity extends AppCompatActivity {
         // birthday selection
         tvBirthday.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
-            DatePickerDialog dp = new DatePickerDialog(
-                    ThisIsMeActivity.this,
-                    (DatePicker view, int y, int m, int d) -> {
-                        String dd = String.format("%02d", d);
-                        String MM = String.format("%02d", m + 1);
-                        tvBirthday.setText(dd + "/" + MM + "/" + y);
-                        tvBirthday.setTextColor(0xFF111827); // 改颜色表示已选择
+            DatePickerDialog dp = new DatePickerDialog(ThisIsMeActivity.this, (DatePicker view, int y, int m, int d) -> {
+
+                String dd = String.format("%02d", d);
+                String MM = String.format("%02d", m + 1);
+                tvBirthday.setText(dd + "/" + MM + "/" + y);
+                tvBirthday.setTextColor(0xFF111827); // 改颜色表示已选择
 
 
-                        Calendar picked = Calendar.getInstance();
-                        picked.set(y, m, d, 0, 0, 0);
-                        selectedBirthDate = picked.getTime();
-                    },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
-            );
+                Calendar picked = Calendar.getInstance();
+                picked.set(y, m, d, 0, 0, 0);
+                selectedBirthDate = picked.getTime();
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
             dp.show();
         });
 

@@ -9,7 +9,7 @@ public class RegistrationData implements Serializable {
     // ThisIsMeActivity
     public String firstName;
     public String lastName;
-    public Date   birthDate;   // 在 ThisIsMeActivity 中解析成 Date 并赋值
+    public Date birthDate;   // 在 ThisIsMeActivity 中解析成 Date 并赋值
 
     // GenderActivity
     public String gender;      // "Male" / "Female" / "Others" / null

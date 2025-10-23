@@ -35,20 +35,15 @@ public class LanguageActivity extends AppCompatActivity {
         reg = (RegistrationData) getIntent().getSerializableExtra("reg");
         if (reg == null) reg = new RegistrationData();
 
-        AutoCompleteTextView etLanguage   = findViewById(R.id.etLanguage);
-        Button btnAddLanguage             = findViewById(R.id.btnAddLanguage);
-        TextView tvSelected               = findViewById(R.id.tvSelectedLanguages);
-        FloatingActionButton fab          = findViewById(R.id.fabNext);
+        AutoCompleteTextView etLanguage = findViewById(R.id.etLanguage);
+        Button btnAddLanguage = findViewById(R.id.btnAddLanguage);
+        TextView tvSelected = findViewById(R.id.tvSelectedLanguages);
+        FloatingActionButton fab = findViewById(R.id.fabNext);
 
         // 下拉数据（你可以扩充）
-        String[] languages = {
-                "Chinese", "English", "Spanish", "Hindi", "Arabic", "French",
-                "German", "Japanese", "Korean", "Russian", "Portuguese",
-                "Italian", "Turkish", "Vietnamese", "Thai", "Indonesian"
-        };
+        String[] languages = {"Chinese", "English", "Spanish", "Hindi", "Arabic", "French", "German", "Japanese", "Korean", "Russian", "Portuguese", "Italian", "Turkish", "Vietnamese", "Thai", "Indonesian"};
 
-        ArrayAdapter<String> langAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, languages);
+        ArrayAdapter<String> langAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, languages);
         etLanguage.setAdapter(langAdapter);
 
         // 点击输入框时展开下拉
@@ -80,21 +75,18 @@ public class LanguageActivity extends AppCompatActivity {
         });
 
         // 进度点动画
-        final View dot  = findViewById(R.id.progressDot);
+        final View dot = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override public void onGlobalLayout() {
+                @Override
+                public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
-                    float endX   = line.getX() + endFraction * line.getWidth();
+                    float endX = line.getX() + endFraction * line.getWidth();
                     dot.setX(startX - dot.getWidth() * 0.5f);
-                    ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x",
-                            dot.getX(),
-                            endX - dot.getWidth() * 0.5f
-                    );
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f);
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
                     anim.start();

@@ -14,7 +14,7 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.service.CustomServiceManager;
-import com.mcsp.truematch.ui.ThisIsMeActivity;  // ✅ 别忘了导入
+import com.mcsp.truematch.ui.ThisIsMeActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 
@@ -55,9 +55,8 @@ public class LoginActivity extends AppCompatActivity {
 
                     FirebaseUser currentUser = authRepository.getCurrentUser();
                     SessionManager.setLoggedInUser(currentUser);
-                    // ! TODO: onLogout add -> SessionManager.clearSession();
+
                     if (currentUser != null) {
-                        //TODO add the startAllTracking after registration
                         CustomServiceManager.startAllTrackingServices(this);
                         Intent intent = new Intent(this, DiscoveryActivity.class);
                         startActivity(intent);
@@ -70,7 +69,6 @@ public class LoginActivity extends AppCompatActivity {
             });
         });
 
-        // Navigate to ThisIsMeActivity instead of RegisterActivity
         btnGoToRegister.setOnClickListener(v -> {
             Intent intent = new Intent(LoginActivity.this, ThisIsMeActivity.class);
             startActivity(intent);

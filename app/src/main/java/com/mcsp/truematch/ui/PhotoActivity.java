@@ -25,21 +25,17 @@ public class PhotoActivity extends AppCompatActivity {
 
     private ImageView imgPreview, iconUpload;
     private Uri selectedUri = null;
-
+    private final ActivityResultLauncher<String> pickImage = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+        if (uri != null) {
+            selectedUri = uri;
+            if (iconUpload != null) iconUpload.setVisibility(View.GONE);
+            if (imgPreview != null) {
+                imgPreview.setVisibility(View.VISIBLE);
+                imgPreview.setImageURI(uri);
+            }
+        }
+    });
     private RegistrationData reg;
-
-
-    private final ActivityResultLauncher<String> pickImage =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
-                    selectedUri = uri;
-                    if (iconUpload != null) iconUpload.setVisibility(View.GONE);
-                    if (imgPreview != null) {
-                        imgPreview.setVisibility(View.VISIBLE);
-                        imgPreview.setImageURI(uri);
-                    }
-                }
-            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,21 +60,20 @@ public class PhotoActivity extends AppCompatActivity {
         }
 
 
-        final View dot  = findViewById(R.id.progressDot);
+        final View dot = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override public void onGlobalLayout() {
+                @Override
+                public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
 
                     float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
-                    float endX   = line.getX() + endFraction * line.getWidth();
+                    float endX = line.getX() + endFraction * line.getWidth();
 
                     dot.setX(startX - dot.getWidth() * 0.5f);
-                    ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f
-                    );
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f);
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
                     anim.start();

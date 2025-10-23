@@ -1,17 +1,17 @@
 package com.mcsp.truematch.ui.auth;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AuthResult;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Objects;
 
 public class AuthViewModel extends ViewModel {
     private final AuthRepository authRepository;
@@ -33,38 +33,32 @@ public class AuthViewModel extends ViewModel {
         return registrationError;
     }
 
-    public void registerUser(String email, String password,
-                             String firstName, String lastName) {
+    public void registerUser(String email, String password, String firstName, String lastName) {
 
-        authRepository.registerUser(email, password)
-                .addOnCompleteListener(authTask -> {
-                    if (authTask.isSuccessful() && authTask.getResult() != null) {
-                        String userId = authRepository.getLoggedInUserId();
+        authRepository.registerUser(email, password).addOnCompleteListener(authTask -> {
+            if (authTask.isSuccessful() && authTask.getResult() != null) {
 
-                        UserDto newUser = new UserDto(
-                                userId,
-                                email,
-                                firstName,
-                                lastName,
-                                null, // gender
-                                null, // biography
-                                new ArrayList<>(), // languages
-                                new Date(), // birthDate placeholder
-                                null // profileImageUrl
-                        );
+                UserDto newUser = emptyUserDto(email, firstName, lastName);
 
-                        userRepository.createUser(newUser)
-                                .addOnCompleteListener(saveTask -> {
-                                    if (saveTask.isSuccessful()) {
-                                        registrationSuccess.setValue(true);
-                                    } else {
-                                        registrationError.setValue(saveTask.getException().getMessage());
-                                    }
-                                });
-
+                userRepository.createUser(newUser).addOnCompleteListener(saveTask -> {
+                    if (saveTask.isSuccessful()) {
+                        registrationSuccess.setValue(true);
                     } else {
-                        registrationError.setValue(authTask.getException().getMessage());
+                        registrationError.setValue(Objects.requireNonNull(saveTask.getException()).getMessage());
                     }
                 });
+
+            } else {
+                registrationError.setValue(Objects.requireNonNull(authTask.getException()).getMessage());
+            }
+        });
     }
+
+    @NonNull
+    private UserDto emptyUserDto(String email, String firstName, String lastName) {
+        String userId = authRepository.getLoggedInUserId();
+
+        return new UserDto(userId, email, firstName, lastName, null/**gender*/, null/**bibliograpgy*/, new ArrayList<>()/**languages*/, new Date()/**birthDate*/, null/**profileImg*/);
+    }
+
 }

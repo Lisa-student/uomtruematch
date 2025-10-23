@@ -16,8 +16,8 @@ import java.util.List;
 
 public class LanguageAdapter extends RecyclerView.Adapter<LanguageAdapter.LanguageViewHolder> {
 
-    private List<Language> languages;
-    private List<Language> languagesFiltered;
+    private final List<Language> languages;
+    private final List<Language> languagesFiltered;
 
     public LanguageAdapter(List<Language> languages) {
         this.languages = languages;
@@ -27,8 +27,7 @@ public class LanguageAdapter extends RecyclerView.Adapter<LanguageAdapter.Langua
     @NonNull
     @Override
     public LanguageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_language_checkbox, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_language_checkbox, parent, false);
         return new LanguageViewHolder(view);
     }
 
@@ -71,7 +70,7 @@ public class LanguageAdapter extends RecyclerView.Adapter<LanguageAdapter.Langua
     }
 
     static class LanguageViewHolder extends RecyclerView.ViewHolder {
-        private CheckBox checkBox;
+        private final CheckBox checkBox;
         private Language currentLanguage;
 
         public LanguageViewHolder(@NonNull View itemView) {

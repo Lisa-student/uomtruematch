@@ -19,6 +19,7 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
+import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.data.repository.UserRepository;
 import com.mcsp.truematch.ui.auth.LoginActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
@@ -105,6 +106,7 @@ public class ProfileActivity extends AppCompatActivity {
             authRepository.logout();
             Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            SessionManager.clearSession();
             startActivity(intent);
             finish();
         });

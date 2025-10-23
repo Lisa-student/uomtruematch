@@ -35,12 +35,10 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
     private static final int STEP = 6;   // 最后一页
     private static final int TOTAL = 6;
-
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private EditText etEmail, etPassword;
     private FloatingActionButton fab;
-
     private RegistrationData reg;            // 前面页面传下来的注册数据
-    private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private UserRepository userRepo;
 
     @Override
@@ -53,25 +51,24 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
         userRepo = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
 
-        etEmail    = findViewById(R.id.etEmail);
+        etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        fab        = findViewById(R.id.fabNext);
+        fab = findViewById(R.id.fabNext);
 
         fab.setOnClickListener(v -> onSubmit());
 
-        final View dot  = findViewById(R.id.progressDot);
+        final View dot = findViewById(R.id.progressDot);
         final View line = findViewById(R.id.progressLine);
         if (dot != null && line != null && TOTAL > 1) {
             line.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override public void onGlobalLayout() {
+                @Override
+                public void onGlobalLayout() {
                     line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     float endFraction = (float) (STEP - 1) / (TOTAL - 1);
                     float startX = line.getX();
-                    float endX   = line.getX() + endFraction * line.getWidth();
+                    float endX = line.getX() + endFraction * line.getWidth();
                     dot.setX(startX - dot.getWidth() * 0.5f);
-                    ObjectAnimator anim = ObjectAnimator.ofFloat(
-                            dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f
-                    );
+                    ObjectAnimator anim = ObjectAnimator.ofFloat(dot, "x", dot.getX(), endX - dot.getWidth() * 0.5f);
                     anim.setDuration(700);
                     anim.setInterpolator(new AccelerateDecelerateInterpolator());
                     anim.start();
@@ -82,7 +79,7 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
     private void onSubmit() {
         String email = etEmail.getText().toString().trim();
-        String pass  = etPassword.getText().toString().trim();
+        String pass = etPassword.getText().toString().trim();
 
         if (TextUtils.isEmpty(email)) {
             etEmail.setError("Email is required");
@@ -113,8 +110,7 @@ public class RegisterFinalActivity extends AppCompatActivity {
         auth.createUserWithEmailAndPassword(email, pass).addOnCompleteListener(task -> {
             if (!task.isSuccessful()) {
                 setLoading(false);
-                Toast.makeText(this, "Sign up failed: " +
-                        (task.getException() != null ? task.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Sign up failed: " + (task.getException() != null ? task.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -141,9 +137,9 @@ public class RegisterFinalActivity extends AppCompatActivity {
             if (reg.photoUri != null && !reg.photoUri.isEmpty()) {
                 try {
                     Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), Uri.parse(reg.photoUri));
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
-                    String base64Image = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                    ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 80, byteArrayOutputStream);
+                    String base64Image = Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.NO_WRAP);
                     dto.setProfilePictureBase64(base64Image);
                 } catch (IOException ignored) {
                     // 图片失败不阻塞注册
@@ -154,8 +150,7 @@ public class RegisterFinalActivity extends AppCompatActivity {
             userRepo.createUser(dto).addOnCompleteListener(saveTask -> {
                 setLoading(false);
                 if (!saveTask.isSuccessful()) {
-                    Toast.makeText(this, "Save user failed: " +
-                            (saveTask.getException() != null ? saveTask.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Save user failed: " + (saveTask.getException() != null ? saveTask.getException().getMessage() : ""), Toast.LENGTH_LONG).show();
                 } else {
                     onAllSaved();
                 }
@@ -171,7 +166,6 @@ public class RegisterFinalActivity extends AppCompatActivity {
         startActivity(i);
         finish();
     }
-
 
     private void setLoading(boolean loading) {
         fab.setEnabled(!loading);
