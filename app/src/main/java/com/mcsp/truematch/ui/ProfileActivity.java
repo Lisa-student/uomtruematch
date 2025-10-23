@@ -43,12 +43,11 @@ public class ProfileActivity extends AppCompatActivity {
 
         // UI Elements
         ImageView profileImage = findViewById(R.id.profileImage);
-        TextView textAppUsageScore = findViewById(R.id.textAppUsageScore);
-        TextView textDataActivityScore = findViewById(R.id.textDataActivityScore);
-        TextView textDistanceWalkScore = findViewById(R.id.textDistanceWalkScore);
-        TextView textMobilityScore = findViewById(R.id.textMobilityScore);
-        TextView textSleepScore = findViewById(R.id.textSleepScore);
-        TextView textSocialMediaScore = findViewById(R.id.textSocialMediaScore);
+        TextView textUserName = findViewById(R.id.textUserName);
+        TextView textUserAge = findViewById(R.id.textUserAge);
+        TextView textUserEmail = findViewById(R.id.textUserEmail);
+        TextView textUserGender = findViewById(R.id.textUserGender);
+        TextView textUserBio = findViewById(R.id.textUserBio);
         android.widget.ProgressBar progressAppUsage = findViewById(R.id.progressAppUsage);
         android.widget.ProgressBar progressDataActivity = findViewById(R.id.progressDataActivity);
         android.widget.ProgressBar progressDistanceWalk = findViewById(R.id.progressDistanceWalk);
@@ -71,6 +70,39 @@ public class ProfileActivity extends AppCompatActivity {
                 if (task.isSuccessful() && task.getResult() != null) {
                     UserDto user = task.getResult();
 
+                    // Display user name
+                    String fullName = user.getFirstName() + " " + user.getLastName();
+                    textUserName.setText(fullName);
+
+                    // Display user age
+                    if (user.getBirthDate() != null) {
+                        int age = calculateAge(user.getBirthDate());
+                        textUserAge.setText(age + " years old");
+                    } else {
+                        textUserAge.setText("Age not set");
+                    }
+
+                    // Display user email
+                    if (user.getEmail() != null && !user.getEmail().isEmpty()) {
+                        textUserEmail.setText(user.getEmail());
+                    } else {
+                        textUserEmail.setText("No email");
+                    }
+
+                    // Display user gender
+                    if (user.getGender() != null && !user.getGender().isEmpty()) {
+                        textUserGender.setText(user.getGender());
+                    } else {
+                        textUserGender.setText("Gender not set");
+                    }
+
+                    // Display user biography
+                    if (user.getBiography() != null && !user.getBiography().isEmpty()) {
+                        textUserBio.setText(user.getBiography());
+                    } else {
+                        textUserBio.setText("No biography");
+                    }
+
                     // Load profile picture from base64
                     if (user.getProfilePictureBase64() != null && !user.getProfilePictureBase64().isEmpty()) {
                         try {
@@ -83,17 +115,34 @@ public class ProfileActivity extends AppCompatActivity {
                             e.printStackTrace();
                         }
                     }
+
+                    // Load activity scores from normalized_scores
+                    if (user.getNormalizedScores() != null) {
+                        com.mcsp.truematch.data.model.NormalizedScores scores = user.getNormalizedScores();
+
+                        // Convert normalized scores (0-1) to percentage (0-100)
+                        if (scores.getAppUsage() != null) {
+                            progressAppUsage.setProgress((int) (scores.getAppUsage() * 100));
+                        }
+                        if (scores.getDateActivity() != null) {
+                            progressDataActivity.setProgress((int) (scores.getDateActivity() * 100));
+                        }
+                        if (scores.getDistanceWalked() != null) {
+                            progressDistanceWalk.setProgress((int) (scores.getDistanceWalked() * 100));
+                        }
+                        if (scores.getMobility() != null) {
+                            progressMobility.setProgress((int) (scores.getMobility() * 100));
+                        }
+                        if (scores.getSleep() != null) {
+                            progressSleep.setProgress((int) (scores.getSleep() * 100));
+                        }
+                        if (scores.getSocialMediaUsage() != null) {
+                            progressSocialMedia.setProgress((int) (scores.getSocialMediaUsage() * 100));
+                        }
+                    }
                 }
             });
         }
-
-        // Set sample metric scores (replace with actual data later)
-        setMetricScore(textAppUsageScore, progressAppUsage, 75);
-        setMetricScore(textDataActivityScore, progressDataActivity, 82);
-        setMetricScore(textDistanceWalkScore, progressDistanceWalk, 68);
-        setMetricScore(textMobilityScore, progressMobility, 90);
-        setMetricScore(textSleepScore, progressSleep, 55);
-        setMetricScore(textSocialMediaScore, progressSocialMedia, 45);
 
         // Edit Info button click listener
         btnEditInfo.setOnClickListener(v -> {
@@ -112,9 +161,19 @@ public class ProfileActivity extends AppCompatActivity {
         });
     }
 
-    private void setMetricScore(TextView scoreTextView, android.widget.ProgressBar progressBar, int score) {
-        scoreTextView.setText(score + "/100");
-        progressBar.setProgress(score);
+    private int calculateAge(java.util.Date birthDate) {
+        java.util.Calendar birthCalendar = java.util.Calendar.getInstance();
+        birthCalendar.setTime(birthDate);
+        java.util.Calendar today = java.util.Calendar.getInstance();
+
+        int age = today.get(java.util.Calendar.YEAR) - birthCalendar.get(java.util.Calendar.YEAR);
+
+        // Check if birthday hasn't occurred yet this year
+        if (today.get(java.util.Calendar.DAY_OF_YEAR) < birthCalendar.get(java.util.Calendar.DAY_OF_YEAR)) {
+            age--;
+        }
+
+        return age;
     }
 
     private void setupBottomNavigation() {
