@@ -47,6 +47,8 @@ public class LikeListActivity extends AppCompatActivity {
     private RecyclerView rv;
     private LikedUsersAdapter adapter;
 
+    private BottomNavigationView nav;
+
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String myUid;
 
@@ -224,7 +226,7 @@ public class LikeListActivity extends AppCompatActivity {
 
     /** 底部导航跳转 */
     private void attachBottomNav() {
-        BottomNavigationView nav = findViewById(R.id.bottomNav);
+        nav = findViewById(R.id.bottomNav);
         if (nav == null) return;
 
         nav.setSelectedItemId(R.id.nav_likes);
@@ -254,4 +256,15 @@ public class LikeListActivity extends AppCompatActivity {
         });
         nav.setOnItemReselectedListener(i -> { /* no-op */ });
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Ensure the correct navigation item is selected when returning to this activity
+        if (nav != null) {
+            nav.setSelectedItemId(R.id.nav_likes);
+        }
+    }
+
+
 }

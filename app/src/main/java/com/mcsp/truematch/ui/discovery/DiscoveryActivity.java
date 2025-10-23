@@ -158,7 +158,7 @@ public class DiscoveryActivity extends AppCompatActivity {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
             return;
         }
-
+        
         //! BEGIN EXAMPLE HOW TO GET MATCHING SCROES: (PLEASE REMOVE AFTER UNDERSTANDING HOW IT WORKS)
         userRepository.getUser(SessionManager.getLoggedInUser().getUid()).addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
@@ -338,5 +338,14 @@ public class DiscoveryActivity extends AppCompatActivity {
                     Toast.makeText(this, "🎉 It's a Match! You can now chat!", Toast.LENGTH_LONG).show();
                 })
                 .addOnFailureListener(e -> Log.e(TAG, "Error creating match", e));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Ensure the correct navigation item is selected when returning to this activity
+        if (bottomNavigation != null) {
+            bottomNavigation.setSelectedItemId(R.id.nav_discovery);
+        }
     }
 }

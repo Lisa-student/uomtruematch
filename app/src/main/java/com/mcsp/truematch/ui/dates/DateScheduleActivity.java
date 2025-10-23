@@ -126,4 +126,10 @@ public class DateScheduleActivity extends AppCompatActivity {
     private void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        
+    }
 }

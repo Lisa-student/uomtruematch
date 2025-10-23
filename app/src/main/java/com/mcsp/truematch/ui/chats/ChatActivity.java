@@ -295,4 +295,6 @@ public class ChatActivity extends AppCompatActivity {
     private int dp(int d) {
         return Math.round(getResources().getDisplayMetrics().density * d);
     }
+
+
 }
