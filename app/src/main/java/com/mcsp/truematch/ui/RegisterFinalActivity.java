@@ -25,7 +25,9 @@ import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
+import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.data.repository.UserRepository;
+import com.mcsp.truematch.service.CustomServiceManager;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -161,11 +163,21 @@ public class RegisterFinalActivity extends AppCompatActivity {
     private void onAllSaved() {
         setLoading(false);
         Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
+
+        // ✅ 新增：确保已登录并启动所有跟踪服务
+        FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
+        if (current != null) {
+            SessionManager.setLoggedInUser(current);
+            CustomServiceManager.startAllTrackingServices(this);
+        }
+
+        // ✅ 原有逻辑不变：跳转到 Discovery 并清栈
         Intent i = new Intent(this, com.mcsp.truematch.ui.discovery.DiscoveryActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
         finish();
     }
+
 
     private void setLoading(boolean loading) {
         fab.setEnabled(!loading);
