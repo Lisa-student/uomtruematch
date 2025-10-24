@@ -21,14 +21,13 @@
             android:paddingBottom="8dp"
             android:padding="16dp"/>
 
-        <!-- 上半部：头像 + 左右切换 + 右下角 ❤️ -->
+        <!-- 顶部：头像 + 左右切换 + ❤️ -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/photoContainer"
             android:layout_width="match_parent"
             android:layout_height="425dp"
             android:layout_weight="0">
 
-            <!-- 头像：正方形，左右各留 48dp，整体略偏上 -->
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/profileImage"
                 android:layout_width="0dp"
@@ -44,8 +43,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_bias="0.30" />
-            <!-- 左右切换按钮：与头像垂直居中 -->
-            <!-- 左侧按钮：向屏幕外平移 20dp（数值可调） -->
+
             <ImageButton
                 android:id="@+id/btnPrevious"
                 style="?attr/borderlessButtonStyle"
@@ -57,9 +55,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@id/profileImage"
                 app:layout_constraintBottom_toBottomOf="@id/profileImage"
-                android:translationX="-20dp" />   <!-- 负数 = 向左探出 -->
+                android:translationX="-20dp" />
 
-            <!-- 右侧按钮：向外平移（正数 = 向右探出） -->
             <ImageButton
                 android:id="@+id/btnNext"
                 style="?attr/borderlessButtonStyle"
@@ -73,7 +70,6 @@
                 app:layout_constraintBottom_toBottomOf="@id/profileImage"
                 android:translationX="20dp" />
 
-            <!-- 右下角 ❤️：在这个区域的右下角，离底部/右侧 12dp -->
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fabLike"
                 android:layout_width="wrap_content"
@@ -87,30 +83,52 @@
                 app:srcCompat="@drawable/ic_heart_filled_24" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- 下半部：姓名 + 标签（线性排布，不需要约束） -->
-        <TextView
-            android:id="@+id/textName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Alex, 25"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="12dp"/>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tagsRecyclerView"
+        <!-- 可下滑区域：姓名/标签/简介 + 分数 -->
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="98dp"
-            android:layout_marginTop="8dp"
-            android:overScrollMode="never"/>
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:clipToPadding="false"
+            android:paddingBottom="120dp">
 
-        <TextView
-            android:id="@+id/textDescription"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:visibility="gone"
-            android:lineSpacingExtra="2dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Alex, 25"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="12dp"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/tagsRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="98dp"
+                    android:layout_marginTop="8dp"
+                    android:overScrollMode="never"/>
+
+                <TextView
+                    android:id="@+id/textDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone"
+                    android:lineSpacingExtra="2dp"/>
+
+                <!-- 引入分数视图（不设置 id，直接使用内部根 id=scoresContainer） -->
+                <include
+                    layout="@layout/view_activity_scores"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"/>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
     <!-- 底部导航 -->

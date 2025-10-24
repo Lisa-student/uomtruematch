@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,6 +24,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.mcsp.truematch.R;
+import com.mcsp.truematch.data.model.NormalizedScores;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
@@ -41,6 +43,8 @@ import java.util.List;
 import java.util.Map;
 
 import de.hdodenhof.circleimageview.CircleImageView;
+import android.view.View;
+import android.widget.ProgressBar;
 
 public class DiscoveryActivity extends AppCompatActivity {
 
@@ -53,6 +57,11 @@ public class DiscoveryActivity extends AppCompatActivity {
     private ImageButton btnPrevious, btnNext;
     private FloatingActionButton fabLike;
     private BottomNavigationView bottomNavigation;
+
+    // Scores UI
+    private View scoresContainer;
+    private ProgressBar progressAppUsage, progressDataActivity,
+            progressDistanceWalk, progressMobility, progressSleep, progressSocialMedia;
 
     private UserRepository userRepository;
     private FirebaseAuth auth;
@@ -82,6 +91,18 @@ public class DiscoveryActivity extends AppCompatActivity {
         fabLike = findViewById(R.id.fabLike);
         bottomNavigation = findViewById(R.id.bottomNavigation);
 
+        // ① 如果 <include> 写了 android:id="@+id/includeScores"，
+        //    就改成这一行；否则用 R.id.scoresContainer（方案A/B二选一）
+        // scoresContainer = findViewById(R.id.scoresContainer);
+        scoresContainer = findViewById(R.id.scoresContainer);
+
+        progressAppUsage = findViewById(R.id.progressAppUsage);
+        progressDataActivity = findViewById(R.id.progressDataActivity);
+        progressDistanceWalk = findViewById(R.id.progressDistanceWalk);
+        progressMobility = findViewById(R.id.progressMobility);
+        progressSleep = findViewById(R.id.progressSleep);
+        progressSocialMedia = findViewById(R.id.progressSocialMedia);
+
         tagsAdapter = new TagsAdapter();
         tagsRecyclerView.setLayoutManager(
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
@@ -102,7 +123,7 @@ public class DiscoveryActivity extends AppCompatActivity {
                 startActivity(new Intent(this, DateScheduleListActivity.class));
                 overridePendingTransition(0,0);
                 return true;
-            } else if (id == R.id.nav_likes) {                // ➋ 进入 LikeList
+            } else if (id == R.id.nav_likes) {
                 startActivity(new Intent(this, LikeListActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
@@ -151,38 +172,28 @@ public class DiscoveryActivity extends AppCompatActivity {
         });
     }
 
-
     private void loadUsers() {
         FirebaseUser me = auth.getCurrentUser();
         if (me == null) {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
             return;
         }
-        
-        //! BEGIN EXAMPLE HOW TO GET MATCHING SCROES: (PLEASE REMOVE AFTER UNDERSTANDING HOW IT WORKS)
+
+        // 示例：如何取匹配分数（保留给你参考）
         userRepository.getUser(SessionManager.getLoggedInUser().getUid()).addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserDto user = task.getResult();
+                Log.d("User Individual Scores - App usage",
+                        user.getNormalizedScores() != null ? String.valueOf(user.getNormalizedScores().getMobility()) : "Value is null");
 
-                // EXAMPEL INDIVIDUAL SCORES -> CHECK IF NULL OR THE APP WILL CRASH
-                Log.d("User Individual Scores - App usage", user.getNormalizedScores() != null ? user.getNormalizedScores().getMobility().toString() : "Value is null");
-
-                // EXAMPLE MATCHING SCORES
                 user.getMatchingScores("Yim2UUgMhPV2cIEfa6sgdNaCFhp1").addOnCompleteListener(scoreTask -> {
                     if (scoreTask.isSuccessful() && scoreTask.getResult() != null) {
                         HashMap<String, Object> scores = scoreTask.getResult();
                         Log.d("MatchingScores", scores.toString());
-                        // e.g. scores.get("Total score"), scores.get("mobility"), etc.
-                    } else {
-                        // handle error
                     }
                 });
-            } else {
-                // handle error
             }
         });
-        // ! END EXAMPLE
-
 
         String myUid = me.getUid();
 
@@ -192,22 +203,15 @@ public class DiscoveryActivity extends AppCompatActivity {
                     userList.clear();
 
                     for (QueryDocumentSnapshot doc : snaps) {
-                        // ✅ 以文档ID为准（= Firebase Auth UID）
                         String uid = doc.getId();
-
-                        // ✅ 过滤掉自己
                         if (TextUtils.equals(uid, myUid)) continue;
 
-                        // ✅ 转成对象并回填 userID，后续跳转/like用
                         UserDto user = doc.toObject(UserDto.class);
                         if (user == null) user = new UserDto();
                         user.setUserID(uid);
 
                         userList.add(user);
                     }
-
-                    // 可选：打散顺序
-                    // Collections.shuffle(userList);
 
                     Log.d(TAG, "Loaded users (excl. me): " + userList.size());
                     if (!userList.isEmpty()) {
@@ -222,7 +226,6 @@ public class DiscoveryActivity extends AppCompatActivity {
                     Toast.makeText(this, "Error loading users: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
-
 
     private void displayCurrentUser() {
         if (userList.isEmpty() || currentUserIndex >= userList.size()) return;
@@ -262,8 +265,37 @@ public class DiscoveryActivity extends AppCompatActivity {
             profileImage.setImageResource(R.drawable.ic_profile_placeholder);
         }
 
-        //btnPrevious.setEnabled(currentUserIndex > 0);
-        //btnNext.setEnabled(currentUserIndex < userList.size() - 1);
+        // 绑定分数（优先使用列表里反序列化出的 normalized_scores）
+        bindActivityScores(user.getNormalizedScores());
+
+        // 如果该用户文档里没有 normalized_scores，可按需补拉一次（避免空UI）
+        if (user.getNormalizedScores() == null && user.getUserID() != null) {
+            userRepository.getUser(user.getUserID()).addOnCompleteListener(t -> {
+                if (t.isSuccessful() && t.getResult() != null) {
+                    bindActivityScores(t.getResult().getNormalizedScores());
+                } else {
+                    bindActivityScores(null);
+                }
+            });
+        }
+    }
+
+    private void bindActivityScores(@Nullable NormalizedScores scores) {
+        if (scoresContainer == null) return;
+
+        if (scores == null) {
+            scoresContainer.setVisibility(View.GONE);
+            return;
+        }
+        scoresContainer.setVisibility(View.VISIBLE);
+
+        progressAppUsage.setProgress(scores.getAppUsage() != null ? (int) (scores.getAppUsage() * 100) : 0);
+        // 注意：NormalizedScores 里 dateActivity 字段名就是 DateActivity
+        progressDataActivity.setProgress(scores.getDateActivity() != null ? (int) (scores.getDateActivity() * 100) : 0);
+        progressDistanceWalk.setProgress(scores.getDistanceWalked() != null ? (int) (scores.getDistanceWalked() * 100) : 0);
+        progressMobility.setProgress(scores.getMobility() != null ? (int) (scores.getMobility() * 100) : 0);
+        progressSleep.setProgress(scores.getSleep() != null ? (int) (scores.getSleep() * 100) : 0);
+        progressSocialMedia.setProgress(scores.getSocialMediaUsage() != null ? (int) (scores.getSocialMediaUsage() * 100) : 0);
     }
 
     private Date getBirthDate(Object raw) {
@@ -343,7 +375,6 @@ public class DiscoveryActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Ensure the correct navigation item is selected when returning to this activity
         if (bottomNavigation != null) {
             bottomNavigation.setSelectedItemId(R.id.nav_discovery);
         }
