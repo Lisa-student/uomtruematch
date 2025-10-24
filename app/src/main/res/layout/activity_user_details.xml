@@ -2,115 +2,200 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#FFF9FC">
 
     <LinearLayout
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="20dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <!-- 头像 -->
-        <de.hdodenhof.circleimageview.CircleImageView
-            android:id="@+id/profileImage"
-            android:layout_width="150dp"
-            android:layout_height="150dp"
+        <!-- 顶部：重叠头像（对方大、自己小，自己叠在左下） -->
+        <FrameLayout
+            android:layout_width="180dp"
+            android:layout_height="140dp"
             android:layout_gravity="center_horizontal"
-            android:src="@drawable/ic_profile_placeholder"
-            android:layout_marginBottom="16dp"
-            android:background="@android:color/white"
-            android:elevation="4dp"
-            app:civ_border_width="2dp"
-            app:civ_border_color="@android:color/holo_blue_light"
-            android:contentDescription="@null"/>
+            android:layout_marginBottom="16dp">
 
-        <!-- 姓名 + 年龄 -->
-        <TextView
-            android:id="@+id/textName"
-            android:text="Name, Age"
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"/>
+            <!-- 对方头像（大） -->
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/imgOther"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_profile_placeholder"
+                app:civ_border_width="3dp"
+                app:civ_border_color="@android:color/white"
+                android:elevation="2dp" />
 
-        <!-- 简介 -->
-        <TextView
-            android:id="@+id/textDescription"
+            <!-- 我的头像（小，叠在左下） -->
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/imgMine"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="bottom|start"
+                android:translationX="16dp"
+                android:translationY="-6dp"
+                android:src="@drawable/ic_profile_placeholder"
+                app:civ_border_width="3dp"
+                app:civ_border_color="@android:color/white"
+                android:elevation="6dp" />
+        </FrameLayout>
+
+        <!-- 内容卡片 -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="No description"
-            android:textSize="16sp"/>
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="24dp"
+            app:cardElevation="6dp"
+            app:cardCornerRadius="18dp"
+            app:cardBackgroundColor="#F8F9FD">
 
-        <!-- 标签 -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tagsRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:overScrollMode="never"/>
+            <LinearLayout
+                android:orientation="vertical"
+                android:padding="18dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <!-- 距离 -->
-        <TextView
-            android:id="@+id/textDistance"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Distance: --"
-            android:textSize="14sp"
-            android:layout_marginTop="16dp"/>
+                <!-- 匹配度 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Matching score"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@android:color/black"
+                    android:layout_marginBottom="6dp" />
 
-        <!-- 今日社交时长 -->
-        <TextView
-            android:id="@+id/textSocialsTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Today's social usage"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginTop="16dp"/>
+                <ProgressBar
+                    android:id="@+id/pbMatchOverall"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="14dp" />
 
-        <LinearLayout
-            android:id="@+id/socialsContainer"
-            android:orientation="vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+                <!-- App usage -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="App usage"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbAppUsage"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
 
-        <!-- 睡眠 -->
-        <TextView
-            android:id="@+id/textSleepTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sleep"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginTop="16dp"/>
+                <!-- Distance walked -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Distance walked"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbDistance"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
 
-        <TextView
-            android:id="@+id/textSleep"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="No sleep data"
-            android:layout_marginTop="8dp"/>
+                <!-- Mobility -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mobility"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbMobility"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
 
-        <!-- 相册（可选） -->
-        <TextView
-            android:id="@+id/textGalleryTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Photos"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginTop="16dp"
-            android:visibility="gone"/>
+                <!-- Response time -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Response time"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbResponse"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/galleryRecycler"
-            android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:overScrollMode="never"
-            android:visibility="gone"
-            android:layout_marginTop="8dp"/>
+                <!-- Sleep -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sleep"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbSleep"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Social media usage -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Social media usage"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbSocial"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="8dp" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- 返回按钮 -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabBack"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="start"
+            android:contentDescription="@null"
+            app:srcCompat="@drawable/ic_arrow_back_24"
+            app:backgroundTint="@color/white"
+            app:tint="@color/black" />
+
     </LinearLayout>
 </ScrollView>
