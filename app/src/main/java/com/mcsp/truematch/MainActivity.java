@@ -30,6 +30,9 @@ public class MainActivity extends AppCompatActivity {
     private boolean permissionsChecked = false;
     private Handler handler;
 
+    private static final int ACTIVITY_RECOGNITION_REQ = 3;
+    private static final int POST_NOTIF_REQ = 4;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,7 +78,22 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean hasAllRequiredPermissions() {
-        return hasLocationPermissions() && hasUsageStatsPermission();
+        return hasLocationPermissions()
+                && hasUsageStatsPermission()
+                && hasActivityRecognitionPermission()
+                && hasPostNotificationsPermission();
+    }
+
+    private boolean hasActivityRecognitionPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true;
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasPostNotificationsPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true;
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private boolean hasLocationPermissions() {
@@ -133,6 +151,21 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             startActivityForResult(intent, USAGE_STATS_REQUEST_CODE);
         }
+
+        // 计步
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasActivityRecognitionPermission()) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{ Manifest.permission.ACTIVITY_RECOGNITION },
+                    ACTIVITY_RECOGNITION_REQ);
+        }
+
+        // 通知（Android 13+）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasPostNotificationsPermission()) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{ Manifest.permission.POST_NOTIFICATIONS },
+                    POST_NOTIF_REQ);
+        }
+
     }
 
     @Override
@@ -141,6 +174,18 @@ public class MainActivity extends AppCompatActivity {
 
         if (requestCode == PERMISSION_REQUEST_CODE) {
             handleLocationPermissionResult(grantResults);
+            return;
+        }
+
+        // 新增：处理计步与通知权限的回调
+        if (requestCode == ACTIVITY_RECOGNITION_REQ || requestCode == POST_NOTIF_REQ) {
+            if (hasAllRequiredPermissions()) {
+//                startBackgroundServices();
+                proceedToLogin();
+            } else {
+                showPermissionDeniedDialog();
+            }
+            return;
         }
     }
 
@@ -155,7 +200,8 @@ public class MainActivity extends AppCompatActivity {
 
         Log.d("MainActivity", "Location permissions granted: " + allGranted);
 
-        if (allGranted && hasUsageStatsPermission()) {
+        // 统一用“全部必要权限”做最终判断
+        if (hasAllRequiredPermissions()) {
 //            startBackgroundServices();
             proceedToLogin();
         } else {
