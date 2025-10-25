@@ -83,7 +83,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
 
             if (thread.getUnreadBy() != null && thread.getUnreadBy().equals(SessionManager.getLoggedInUser().getUid())) {
                 tvName.setTypeface(null, Typeface.BOLD); // bold for unread
-                tvName.setTextColor(Color.BLUE);
+                tvName.setTextColor(Color.rgb(28, 21, 52));
             } else {
                 tvName.setTypeface(null, Typeface.NORMAL);
                 tvName.setTextColor(Color.BLACK);

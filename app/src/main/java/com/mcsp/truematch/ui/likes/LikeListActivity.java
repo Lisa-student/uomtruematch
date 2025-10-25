@@ -29,9 +29,12 @@ import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 import com.mcsp.truematch.ui.discovery.UserDetailsActivity;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Like List：
@@ -111,6 +114,8 @@ public class LikeListActivity extends AppCompatActivity {
                         return;
                     }
 
+                    Collections.shuffle(likedIds, new Random());
+
                     // 再拿“谁喜欢我”，用于标记互相喜欢
                     db.collection("likes")
                             .whereEqualTo("likedUserId", myUid)
@@ -140,6 +145,13 @@ public class LikeListActivity extends AppCompatActivity {
         final int PAGE = 10;
         List<String> batch = new ArrayList<>();
 
+        List<List<String>> batches = new ArrayList<>();
+        for (int i = 0; i < ids.size(); i += PAGE) {
+            int end = Math.min(i + PAGE, ids.size());
+            batches.add(new ArrayList<>(ids.subList(i, end)));
+        }
+        AtomicInteger remaining = new AtomicInteger(batches.size());
+
         for (int i = 0; i < ids.size(); i++) {
             batch.add(ids.get(i));
             boolean last = (i == ids.size() - 1);
@@ -159,8 +171,20 @@ public class LikeListActivity extends AppCompatActivity {
                                 result.add(new LikedUsersAdapter.Item(dto, mutual));
                             }
                             adapter.submit(result);
+                            if (remaining.decrementAndGet() == 0) {
+                                // All batches done → randomise the final list and submit once
+                                Collections.shuffle(result, new Random());
+                                adapter.submit(new ArrayList<>(result));
+                            }
                         })
-                        .addOnFailureListener(e -> Log.e(TAG, "fetch users failed", e));
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG, "fetch users failed", e);
+                            if (remaining.decrementAndGet() == 0) {
+                                // Even with failures, submit whatever we have (still shuffled)
+                                Collections.shuffle(result, new Random());
+                                adapter.submit(new ArrayList<>(result));
+                            }
+                        });
             }
         }
     }

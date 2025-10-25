@@ -60,6 +60,7 @@ public class DiscoveryActivity extends AppCompatActivity {
 
     // Scores UI
     private View scoresContainer;
+    private TextView scoresContainerTitle;
     private ProgressBar progressAppUsage, progressDataActivity,
             progressDistanceWalk, progressMobility, progressSleep, progressSocialMedia;
 
@@ -95,6 +96,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         //    就改成这一行；否则用 R.id.scoresContainer（方案A/B二选一）
         // scoresContainer = findViewById(R.id.scoresContainer);
         scoresContainer = findViewById(R.id.scoresContainer);
+        scoresContainerTitle = findViewById(R.id.scoresOtherTitle);
 
         progressAppUsage = findViewById(R.id.progressAppUsage);
         progressDataActivity = findViewById(R.id.progressDataActivity);
@@ -288,6 +290,7 @@ public class DiscoveryActivity extends AppCompatActivity {
             return;
         }
         scoresContainer.setVisibility(View.VISIBLE);
+        scoresContainerTitle.setText(userList.get(currentUserIndex).getFirstName() + "'s Activity Scores");
 
         progressAppUsage.setProgress(scores.getAppUsage() != null ? (int) (scores.getAppUsage() * 100) : 0);
         // 注意：NormalizedScores 里 dateActivity 字段名就是 DateActivity
