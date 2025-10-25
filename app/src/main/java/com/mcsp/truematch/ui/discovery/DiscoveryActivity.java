@@ -1,9 +1,14 @@
 package com.mcsp.truematch.ui.discovery;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -43,8 +48,6 @@ import java.util.List;
 import java.util.Map;
 
 import de.hdodenhof.circleimageview.CircleImageView;
-import android.view.View;
-import android.widget.ProgressBar;
 
 public class DiscoveryActivity extends AppCompatActivity {
 
@@ -292,13 +295,13 @@ public class DiscoveryActivity extends AppCompatActivity {
         scoresContainer.setVisibility(View.VISIBLE);
         scoresContainerTitle.setText(userList.get(currentUserIndex).getFirstName() + "'s Activity Scores");
 
-        progressAppUsage.setProgress(scores.getAppUsage() != null ? (int) (scores.getAppUsage() * 100) : 0);
         // 注意：NormalizedScores 里 dateActivity 字段名就是 DateActivity
-        progressDataActivity.setProgress(scores.getDateActivity() != null ? (int) (scores.getDateActivity() * 100) : 0);
-        progressDistanceWalk.setProgress(scores.getDistanceWalked() != null ? (int) (scores.getDistanceWalked() * 100) : 0);
-        progressMobility.setProgress(scores.getMobility() != null ? (int) (scores.getMobility() * 100) : 0);
-        progressSleep.setProgress(scores.getSleep() != null ? (int) (scores.getSleep() * 100) : 0);
-        progressSocialMedia.setProgress(scores.getSocialMediaUsage() != null ? (int) (scores.getSocialMediaUsage() * 100) : 0);
+        setBarMaybeNA(progressAppUsage,     scores.getAppUsage());
+        setBarMaybeNA(progressDataActivity, scores.getDateActivity());
+        setBarMaybeNA(progressDistanceWalk, scores.getDistanceWalked());
+        setBarMaybeNA(progressMobility,     scores.getMobility());
+        setBarMaybeNA(progressSleep,        scores.getSleep());
+        setBarMaybeNA(progressSocialMedia,  scores.getSocialMediaUsage());
     }
 
     private Date getBirthDate(Object raw) {
@@ -381,5 +384,93 @@ public class DiscoveryActivity extends AppCompatActivity {
         if (bottomNavigation != null) {
             bottomNavigation.setSelectedItemId(R.id.nav_discovery);
         }
+    }
+
+    // ====================== 以下为“无数据占位（浅灰条纹）”辅助：不改变原功能与注释 ======================
+
+    /** 字段存在（包括值=0）则正常显示；为 null 时显示浅灰条纹占位 */
+    private void setBarMaybeNA(ProgressBar pb, @Nullable Number val) {
+        if (val == null) {
+            applyNA(pb);
+        } else {
+            clearNA(pb);
+            float v01 = safe01f(val);
+            pb.setProgress(Math.round(v01 * 100));
+        }
+    }
+
+    /** 字段缺失/为 null 时，显示“无数据”占位（浅灰条纹 + 前景半透明） */
+    private void applyNA(ProgressBar pb) {
+        // 备份原样式（放在 tag 中），防止重复覆盖
+        Object tag = pb.getTag();
+        if (!(tag instanceof OrigStyle)) {
+            OrigStyle bak = new OrigStyle();
+            bak.bg = pb.getBackground();
+            bak.progressDrawable = pb.getProgressDrawable();
+            bak.alpha = (pb.getProgressDrawable() != null) ? pb.getProgressDrawable().getAlpha() : 255;
+            pb.setTag(bak);
+        }
+
+        // 浅灰斜向渐变作为“占位背景”，不使用红色描边
+        int light = Color.parseColor("#F2F2F2");
+        int dark  = Color.parseColor("#E0E0E0");
+        GradientDrawable stripe = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{light, dark});
+        stripe.setShape(GradientDrawable.RECTANGLE);
+        stripe.setCornerRadius(dp(3));
+
+        // 前景半透明，视觉弱化
+        if (pb.getProgressDrawable() != null) {
+            pb.getProgressDrawable().setAlpha(70);
+        }
+
+        if (Build.VERSION.SDK_INT >= 16) {
+            pb.setBackground(stripe);
+        } else {
+            pb.setBackgroundDrawable(stripe);
+        }
+
+        pb.setProgress(0); // 占位为 0%
+        pb.invalidate();
+    }
+
+    /** 字段存在（包括值=0）时，还原到正常样式 */
+    private void clearNA(ProgressBar pb) {
+        Object tag = pb.getTag();
+        if (tag instanceof OrigStyle) {
+            OrigStyle bak = (OrigStyle) tag;
+            if (bak.progressDrawable != null) {
+                pb.setProgressDrawable(bak.progressDrawable);
+                bak.progressDrawable.setAlpha(bak.alpha);
+            }
+            if (Build.VERSION.SDK_INT >= 16) {
+                pb.setBackground(bak.bg);
+            } else {
+                pb.setBackgroundDrawable(bak.bg);
+            }
+            pb.setTag(null);
+            pb.invalidate();
+        }
+    }
+
+    // 记录进度条原始样式
+    private static class OrigStyle {
+        Drawable bg;
+        Drawable progressDrawable;
+        int alpha = 255;
+    }
+
+    private static float safe01f(Number n) {
+        if (n == null) return 0f;
+        double v = n.doubleValue();
+        if (v < 0) v = 0;
+        if (v > 1) v = 1;
+        return (float) v;
+    }
+
+    private int dp(int dp){
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
     }
 }

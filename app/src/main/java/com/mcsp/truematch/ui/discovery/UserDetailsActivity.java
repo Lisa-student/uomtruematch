@@ -1,7 +1,12 @@
 package com.mcsp.truematch.ui.discovery;
 
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -127,26 +132,37 @@ public class UserDetailsActivity extends AppCompatActivity {
                     }
 
                     if (map == null || map.isEmpty()) {
-                        setBars(0, 0, 0, 0, 0, 0);
+                        // 无任何字段：六个条都显示“无数据”占位样式
+                        applyNA(pbAppUsage);
+                        applyNA(pbDistance);
+                        applyNA(pbMobility);
+                        applyNA(pbResponse);
+                        applyNA(pbSleep);
+                        applyNA(pbSocial);
                         return;
                     }
 
-                    float appUsage = safe01f(getNum(map, "appUsage"));
-                    float distance = safe01f(getNum(map, "distanceWalked"));
-                    float mobility = safe01f(getNum(map, "mobility"));
+                    // 逐项区分：存在(含0) -> 正常；不存在(null) -> 浅灰条纹占位
+                    setBarMaybeNA(pbAppUsage,      getNum(map, "appUsage"));
+                    setBarMaybeNA(pbDistance,      getNum(map, "distanceWalked"));
+                    setBarMaybeNA(pbMobility,      getNum(map, "mobility"));
 
                     Number dateAct = getNum(map, "dateActivity");
                     if (dateAct == null) dateAct = getNum(map, "responseTime");
-                    float response = safe01f(dateAct);
+                    setBarMaybeNA(pbResponse,      dateAct);
 
-                    float sleep = safe01f(getNum(map, "sleep"));
-                    float social = safe01f(getNum(map, "socialMediaUsage"));
-
-                    setBars(appUsage, distance, mobility, response, sleep, social);
+                    setBarMaybeNA(pbSleep,         getNum(map, "sleep"));
+                    setBarMaybeNA(pbSocial,        getNum(map, "socialMediaUsage"));
                 })
                 .addOnFailureListener(e -> {
                     Log.e("UserDetails", "loadOtherNormalizedScores error: " + e.getMessage(), e);
-                    setBars(0, 0, 0, 0, 0, 0);
+                    // 异常视为“未知”，采用占位样式
+                    applyNA(pbAppUsage);
+                    applyNA(pbDistance);
+                    applyNA(pbMobility);
+                    applyNA(pbResponse);
+                    applyNA(pbSleep);
+                    applyNA(pbSocial);
                 });
     }
 
@@ -264,5 +280,85 @@ public class UserDetailsActivity extends AppCompatActivity {
         if (v < 0) v = 0;
         if (v > 1) v = 1;
         return (float) v;
+    }
+
+    // ===== 下面为“无数据占位（浅灰条纹）”的辅助方法；不改变原有功能和注释，仅用于视觉区分 =====
+
+    /** 字段缺失/为 null 时，显示“无数据”占位 */
+    private void applyNA(ProgressBar pb) {
+        // 备份原样式（放在 tag 中），防止重复覆盖
+        Object tag = pb.getTag();
+        if (!(tag instanceof OrigStyle)) {
+            OrigStyle bak = new OrigStyle();
+            bak.bg = pb.getBackground();
+            bak.progressDrawable = pb.getProgressDrawable();
+            bak.alpha = (pb.getProgressDrawable() != null) ? pb.getProgressDrawable().getAlpha() : 255;
+            pb.setTag(bak);
+        }
+
+        // 浅灰斜向渐变作为“占位背景”，不使用红色描边
+        int light = Color.parseColor("#F2F2F2");
+        int dark  = Color.parseColor("#E0E0E0");
+        GradientDrawable stripe = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{light, dark});
+        stripe.setShape(GradientDrawable.RECTANGLE);
+        stripe.setCornerRadius(dp(3));
+
+        // 前景半透明，视觉弱化
+        if (pb.getProgressDrawable() != null) {
+            pb.getProgressDrawable().setAlpha(70);
+        }
+
+        if (Build.VERSION.SDK_INT >= 16) {
+            pb.setBackground(stripe);
+        } else {
+            pb.setBackgroundDrawable(stripe);
+        }
+
+        pb.setProgress(0); // 占位为 0%
+        pb.invalidate();
+    }
+
+    /** 字段存在（包括值=0）时，还原到正常样式 */
+    private void clearNA(ProgressBar pb) {
+        Object tag = pb.getTag();
+        if (tag instanceof OrigStyle) {
+            OrigStyle bak = (OrigStyle) tag;
+            if (bak.progressDrawable != null) {
+                pb.setProgressDrawable(bak.progressDrawable);
+                bak.progressDrawable.setAlpha(bak.alpha);
+            }
+            if (Build.VERSION.SDK_INT >= 16) {
+                pb.setBackground(bak.bg);
+            } else {
+                pb.setBackgroundDrawable(bak.bg);
+            }
+            pb.setTag(null);
+            pb.invalidate();
+        }
+    }
+
+    /** 根据 Number 是否为 null 自动选择：NA 占位或正常显示（保持原有 setProgress 逻辑） */
+    private void setBarMaybeNA(ProgressBar pb, Number val) {
+        if (val == null) {
+            applyNA(pb);
+        } else {
+            clearNA(pb);
+            float v01 = safe01f(val);
+            pb.setProgress(Math.round(v01 * 100));
+        }
+    }
+
+    // 记录进度条原始样式
+    private static class OrigStyle {
+        Drawable bg;
+        Drawable progressDrawable;
+        int alpha = 255;
+    }
+
+    private int dp(int dp){
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
     }
 }
