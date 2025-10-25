@@ -3,7 +3,6 @@ package com.mcsp.truematch.ui.discovery;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -132,7 +131,7 @@ public class UserDetailsActivity extends AppCompatActivity {
                     }
 
                     if (map == null || map.isEmpty()) {
-                        // 无任何字段：六个条都显示“无数据”占位样式
+                        // 没有任何字段：六个条显示 N/A 斜杠占位
                         applyNA(pbAppUsage);
                         applyNA(pbDistance);
                         applyNA(pbMobility);
@@ -142,7 +141,7 @@ public class UserDetailsActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // 逐项区分：存在(含0) -> 正常；不存在(null) -> 浅灰条纹占位
+                    // 分别判断“存在但为0” 与 “不存在/不可解析(null)”
                     setBarMaybeNA(pbAppUsage,      getNum(map, "appUsage"));
                     setBarMaybeNA(pbDistance,      getNum(map, "distanceWalked"));
                     setBarMaybeNA(pbMobility,      getNum(map, "mobility"));
@@ -156,7 +155,7 @@ public class UserDetailsActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(e -> {
                     Log.e("UserDetails", "loadOtherNormalizedScores error: " + e.getMessage(), e);
-                    // 异常视为“未知”，采用占位样式
+                    // 失败视为“未知”，六个条显示 N/A 斜杠占位
                     applyNA(pbAppUsage);
                     applyNA(pbDistance);
                     applyNA(pbMobility);
@@ -282,9 +281,20 @@ public class UserDetailsActivity extends AppCompatActivity {
         return (float) v;
     }
 
-    // ===== 下面为“无数据占位（浅灰条纹）”的辅助方法；不改变原有功能和注释，仅用于视觉区分 =====
+    // ===== 以下为“无数据占位（斜杠条纹）”辅助：不改变原有功能与注释，仅用于视觉区分 =====
 
-    /** 字段缺失/为 null 时，显示“无数据”占位 */
+    /** 字段存在（包括值=0）则正常显示；为 null 时显示斜杠条纹 N/A 占位 */
+    private void setBarMaybeNA(ProgressBar pb, Number val) {
+        if (val == null) {
+            applyNA(pb);
+        } else {
+            clearNA(pb);
+            float v01 = safe01f(val);
+            pb.setProgress(Math.round(v01 * 100));
+        }
+    }
+
+    /** 字段缺失/为 null 时，显示“无数据”占位（斜杠条纹 + 前景半透明） */
     private void applyNA(ProgressBar pb) {
         // 备份原样式（放在 tag 中），防止重复覆盖
         Object tag = pb.getTag();
@@ -296,24 +306,24 @@ public class UserDetailsActivity extends AppCompatActivity {
             pb.setTag(bak);
         }
 
-        // 浅灰斜向渐变作为“占位背景”，不使用红色描边
-        int light = Color.parseColor("#F2F2F2");
-        int dark  = Color.parseColor("#E0E0E0");
-        GradientDrawable stripe = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{light, dark});
-        stripe.setShape(GradientDrawable.RECTANGLE);
-        stripe.setCornerRadius(dp(3));
+        // 斜杠条纹背景（无红框），更易与“正常的 0%”区分
+        Drawable stripeBackground = makeDiagonalStripeDrawable(
+                Color.parseColor("#E6E6E6"),   // 条纹颜色（浅灰）
+                Color.parseColor("#F7F7F7"),   // 底色（更浅的灰）
+                4,                              // 条纹宽度（dp）
+                45f,                            // 斜杠角度
+                3                               // 圆角（dp）
+        );
 
-        // 前景半透明，视觉弱化
+        // 前景半透明，弱化视觉（与有数据时区分）
         if (pb.getProgressDrawable() != null) {
             pb.getProgressDrawable().setAlpha(70);
         }
 
-        if (Build.VERSION.SDK_INT >= 16) {
-            pb.setBackground(stripe);
+        if (android.os.Build.VERSION.SDK_INT >= 16) {
+            pb.setBackground(stripeBackground);
         } else {
-            pb.setBackgroundDrawable(stripe);
+            pb.setBackgroundDrawable(stripeBackground);
         }
 
         pb.setProgress(0); // 占位为 0%
@@ -329,7 +339,7 @@ public class UserDetailsActivity extends AppCompatActivity {
                 pb.setProgressDrawable(bak.progressDrawable);
                 bak.progressDrawable.setAlpha(bak.alpha);
             }
-            if (Build.VERSION.SDK_INT >= 16) {
+            if (android.os.Build.VERSION.SDK_INT >= 16) {
                 pb.setBackground(bak.bg);
             } else {
                 pb.setBackgroundDrawable(bak.bg);
@@ -339,15 +349,42 @@ public class UserDetailsActivity extends AppCompatActivity {
         }
     }
 
-    /** 根据 Number 是否为 null 自动选择：NA 占位或正常显示（保持原有 setProgress 逻辑） */
-    private void setBarMaybeNA(ProgressBar pb, Number val) {
-        if (val == null) {
-            applyNA(pb);
-        } else {
-            clearNA(pb);
-            float v01 = safe01f(val);
-            pb.setProgress(Math.round(v01 * 100));
+    // 生成“斜杠条纹”圆角背景：可平铺的 pattern
+    private Drawable makeDiagonalStripeDrawable(int stripeColor, int bgColor,
+                                                int stripeWidthDp, float angleDeg, int cornerRadiusDp) {
+        final int tile = dp(20); // 基本瓷砖尺寸
+        final int stripeW = dp(stripeWidthDp);
+        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(tile, tile, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
+
+        // 铺底色
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setStyle(android.graphics.Paint.Style.FILL);
+        paint.setColor(bgColor);
+        canvas.drawRect(0, 0, tile, tile, paint);
+
+        // 旋转画布画“竖直条”，旋回即为斜杠
+        canvas.save();
+        canvas.rotate(angleDeg, tile / 2f, tile / 2f);
+        paint.setColor(stripeColor);
+
+        int step = stripeW * 2; // 条纹间隔 = 2 倍条纹宽，清晰
+        for (int x = -tile; x < tile * 2; x += step) {
+            canvas.drawRect(x, -tile, x + stripeW, tile * 2f, paint);
         }
+        canvas.restore();
+
+        // 用 BitmapShader 平铺
+        android.graphics.BitmapShader shader = new android.graphics.BitmapShader(
+                bmp, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+
+        float r = dp(cornerRadiusDp);
+        float[] radii = new float[]{r, r, r, r, r, r, r, r};
+        android.graphics.drawable.ShapeDrawable sd =
+                new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.RoundRectShape(radii, null, null));
+        sd.getPaint().setShader(shader);
+
+        return sd;
     }
 
     // 记录进度条原始样式
