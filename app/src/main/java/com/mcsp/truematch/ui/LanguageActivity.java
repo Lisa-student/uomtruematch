@@ -37,6 +37,7 @@ public class LanguageActivity extends AppCompatActivity {
 
         AutoCompleteTextView etLanguage = findViewById(R.id.etLanguage);
         Button btnAddLanguage = findViewById(R.id.btnAddLanguage);
+        Button btnRemoveLanguage = findViewById(R.id.btnRemoveLanguage); // 新增删除按钮
         TextView tvSelected = findViewById(R.id.tvSelectedLanguages);
         FloatingActionButton fab = findViewById(R.id.fabNext);
 
@@ -61,6 +62,27 @@ public class LanguageActivity extends AppCompatActivity {
                     Toast.makeText(this, "Already added: " + lang, Toast.LENGTH_SHORT).show();
                 }
                 etLanguage.setText(""); // 清空输入框
+            }
+        });
+
+        // 删除语言按钮（新增）
+        btnRemoveLanguage.setOnClickListener(v -> {
+            String lang = etLanguage.getText().toString().trim();
+            if (lang.isEmpty()) {
+                Toast.makeText(this, "Type or select a language to remove", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (reg.languages.contains(lang)) {
+                reg.languages.remove(lang);
+                if (reg.languages.isEmpty()) {
+                    tvSelected.setText("Selected: (none)");
+                } else {
+                    tvSelected.setText("Selected: " + Arrays.toString(reg.languages.toArray()));
+                }
+                Toast.makeText(this, "Removed: " + lang, Toast.LENGTH_SHORT).show();
+                etLanguage.setText("");
+            } else {
+                Toast.makeText(this, "Not found: " + lang, Toast.LENGTH_SHORT).show();
             }
         });
 
