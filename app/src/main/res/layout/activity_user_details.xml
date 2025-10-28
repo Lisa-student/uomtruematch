@@ -65,7 +65,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Matching score"
+                    android:text="Matching Score"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="@android:color/black"
@@ -85,7 +85,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="App usage"
+                    android:text="TrueMatch Usage"
                     android:textSize="15sp"
                     android:textColor="@android:color/black" />
                 <ProgressBar
@@ -98,11 +98,28 @@
                     android:progressTint="@android:color/holo_blue_light"
                     android:layout_marginBottom="12dp" />
 
+                <!-- Response time -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Date Activity"
+                    android:textSize="15sp"
+                    android:textColor="@android:color/black" />
+                <ProgressBar
+                    android:id="@+id/pbResponse"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@android:color/holo_blue_light"
+                    android:layout_marginBottom="12dp" />
+
                 <!-- Distance walked -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Distance walked"
+                    android:text="Steps"
                     android:textSize="15sp"
                     android:textColor="@android:color/black" />
                 <ProgressBar
@@ -132,28 +149,11 @@
                     android:progressTint="@android:color/holo_blue_light"
                     android:layout_marginBottom="12dp" />
 
-                <!-- Response time -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Response time"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbResponse"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
-
                 <!-- Sleep -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sleep"
+                    android:text="Sleep Habits"
                     android:textSize="15sp"
                     android:textColor="@android:color/black" />
                 <ProgressBar

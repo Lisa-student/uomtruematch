@@ -17,6 +17,7 @@ import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -42,6 +43,7 @@ import com.mcsp.truematch.ui.likes.LikeListActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -77,6 +79,7 @@ public class DiscoveryActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_discovery);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
         initViews();
         setupRepositories();
@@ -217,6 +220,8 @@ public class DiscoveryActivity extends AppCompatActivity {
 
                         userList.add(user);
                     }
+
+                    Collections.shuffle(userList);
 
                     Log.d(TAG, "Loaded users (excl. me): " + userList.size());
                     if (!userList.isEmpty()) {

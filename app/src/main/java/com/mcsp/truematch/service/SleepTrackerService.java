@@ -57,7 +57,6 @@ public class SleepTrackerService extends BaseTrackerService {
 
     @Override
     protected void performTask() {
-        renewWakeLock();
         Log.d("SleepTracker", "🔍 Checking for sleep patterns...");
         advancedSleepDetection();
     }

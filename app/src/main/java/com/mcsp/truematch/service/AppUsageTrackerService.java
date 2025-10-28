@@ -132,7 +132,6 @@ public class AppUsageTrackerService extends BaseTrackerService implements Defaul
         }
 
         updateCount++;
-        renewWakeLock();
 
         long now = System.currentTimeMillis();
 

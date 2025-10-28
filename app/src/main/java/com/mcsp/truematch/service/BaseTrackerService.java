@@ -35,26 +35,11 @@ public abstract class BaseTrackerService extends Service {
         super.onCreate();
         Log.d("BaseTrackerService", "🚀 " + getServiceName() + " started");
 
-        acquireWakeLock();
+        SharedWakeLockManager.acquire(this); // ✅ shared
         createNotificationChannel();
         startForeground(getNotificationId(), createNotification());
         startPeriodicTracking();
     }
-
-    private void acquireWakeLock() {
-        try {
-            PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            wakeLock = powerManager.newWakeLock(
-                    PowerManager.PARTIAL_WAKE_LOCK,
-                    "TrueMatch::SleepTrackerWakeLock"
-            );
-            wakeLock.acquire(10 * 60 * 1000L /*10 minutes*/); // Acquire for 10 minutes
-            Log.d("BaseTrackerService", "🔋 WakeLock acquired");
-        } catch (Exception e) {
-            Log.e("BaseTrackerService", "❌ Failed to acquire WakeLock", e);
-        }
-    }
-
     protected void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
@@ -113,26 +98,12 @@ public abstract class BaseTrackerService extends Service {
         }
     }
 
-    private void releaseWakeLock() {
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
-            Log.d("BaseTrackerService", "🔋 WakeLock released");
-        }
-    }
-
-    // Renew wake lock periodically in your task
-    protected void renewWakeLock() {
-        if (wakeLock != null && !wakeLock.isHeld()) {
-            wakeLock.acquire(10 * 60 * 1000L /*10 minutes*/);
-            Log.d("BaseTrackerService", "🔋 WakeLock renewed");
-        }
-    }
-
      @Override
     public void onDestroy() {
         super.onDestroy();
-         releaseWakeLock();
-         Log.d("BaseTrackerService", "🔴 " + getServiceName() + " destroyed");
+        handler.removeCallbacks(periodicTask);
+        SharedWakeLockManager.release(); // ✅ shared release
+        Log.d("BaseTrackerService", "🔴 " + getServiceName() + " destroyed");
         if (handler != null && periodicTask != null) {
             handler.removeCallbacks(periodicTask);
         }

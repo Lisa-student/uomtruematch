@@ -63,11 +63,11 @@ public class FirestoreDataSource {
 
         DocumentReference dailyDoc = firestore.collection("users")
                 .document(userId)
-                .collection("steps")
+                .collection("pedometer")
                 .document(dateKey);
 
         Map<String, Object> data = new HashMap<>();
-        data.put("totalSteps", totalSteps);
+        data.put("steps", totalSteps);
         data.put("timestamp", timestampMillis);
 
         // Overwrite or merge the daily total

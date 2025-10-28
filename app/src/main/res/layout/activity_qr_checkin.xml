@@ -7,6 +7,21 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_qr_gradient">
 
+    <!-- ✅ NEW: Live camera preview (hidden initially) -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- ✅ NEW: dark overlay when scanning -->
+    <View
+        android:id="@+id/scanOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000"
+        android:visibility="gone"/>
+
     <!-- 顶部标题 -->
     <LinearLayout
         android:id="@+id/header"

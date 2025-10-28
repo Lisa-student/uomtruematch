@@ -147,7 +147,7 @@ public class UserDetailsActivity extends AppCompatActivity {
                     setBarMaybeNA(pbMobility,      getNum(map, "mobility"));
 
                     Number dateAct = getNum(map, "dateActivity");
-                    if (dateAct == null) dateAct = getNum(map, "responseTime");
+//                    if (dateAct == null) dateAct = getNum(map, "responseTime");
                     setBarMaybeNA(pbResponse,      dateAct);
 
                     setBarMaybeNA(pbSleep,         getNum(map, "sleep"));
