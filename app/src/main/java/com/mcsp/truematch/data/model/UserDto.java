@@ -24,6 +24,7 @@ public class UserDto {
         Task<HashMap<String, Object>> fetch(String userId, String otherUserId);
     }
 
+    private transient Double matchingScore;
     private static transient ScoreFetcher scoreFetcher;
 
     public static void setScoreFetcher(ScoreFetcher fetcher) {
@@ -99,5 +100,14 @@ public class UserDto {
         }
         return scoreFetcher.fetch(userID, otherUserId);
     }
+
+    public Double getMatchingScore() {
+        return matchingScore;
+    }
+
+    public void setMatchingScore(Double matchingScore) {
+        this.matchingScore = matchingScore;
+    }
+
 
 }

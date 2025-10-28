@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
@@ -54,12 +55,16 @@ import de.hdodenhof.circleimageview.CircleImageView;
 public class DiscoveryActivity extends AppCompatActivity {
 
     private static final String TAG = "DiscoveryActivity";
+    private static final String PREFS_NAME = "DiscoveryPrefs";
+    private static final String KEY_FILTER_OPTION = "filterOption";
 
     private CircleImageView profileImage;
     private TextView textName;
     private TextView textDescription;
     private RecyclerView tagsRecyclerView;
     private ImageButton btnPrevious, btnNext;
+
+    private MaterialButton btnFilter;
     private FloatingActionButton fabLike;
     private BottomNavigationView bottomNavigation;
 
@@ -85,7 +90,9 @@ public class DiscoveryActivity extends AppCompatActivity {
         setupRepositories();
         setupBottomNavigation();
         setupClickListeners();
+        int lastFilter = getSavedFilterOption();
         loadUsers();
+        applyFilter(lastFilter);
     }
 
     private void initViews() {
@@ -95,6 +102,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         tagsRecyclerView = findViewById(R.id.tagsRecyclerView);
         btnPrevious = findViewById(R.id.btnPrevious);
         btnNext = findViewById(R.id.btnNext);
+        btnFilter = findViewById(R.id.btnFilter);
         fabLike = findViewById(R.id.fabLike);
         bottomNavigation = findViewById(R.id.bottomNavigation);
 
@@ -178,7 +186,72 @@ public class DiscoveryActivity extends AppCompatActivity {
                 likeCurrentUser();
             }
         });
+        btnFilter.setOnClickListener(v -> showFilterDialog());
     }
+
+    private void showFilterDialog() {
+        String[] options = {"Random", "Highest", "Lowest"};
+        int savedOption = getSavedFilterOption();
+        final int[] selectedOption = {savedOption}; // default: Random
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Order by MatchingScore")
+                .setSingleChoiceItems(options, savedOption, (dialog, which) -> {
+                    selectedOption[0] = which;
+                })
+                .setPositiveButton("OK", (dialog, which) -> {
+                    saveFilterOption(selectedOption[0]);
+                    applyFilter(selectedOption[0]);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    private void saveFilterOption(int option) {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_FILTER_OPTION, option)
+                .apply();
+    }
+
+    private int getSavedFilterOption() {
+        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getInt(KEY_FILTER_OPTION, 0); // default = Random
+    }
+
+    private void applyFilter(int filterOption) {
+        if (userList.isEmpty()) return;
+
+        switch (filterOption) {
+            case 0: // Random
+                Collections.shuffle(userList);
+                break;
+
+            case 1: // Descending (high match → low match)
+                Collections.sort(userList, (u1, u2) -> {
+                    double s1 = (u1.getMatchingScore() != null ? u1.getMatchingScore() : 0.0);
+                    double s2 = (u2.getMatchingScore() != null ? u2.getMatchingScore() : 0.0);
+                    return Double.compare(s2, s1);
+                });
+                break;
+
+            case 2: // Ascending (low match → high match)
+                Collections.sort(userList, (u1, u2) -> {
+                    double s1 = (u1.getMatchingScore() != null ? u1.getMatchingScore() : 0.0);
+                    double s2 = (u2.getMatchingScore() != null ? u2.getMatchingScore() : 0.0);
+                    return Double.compare(s1, s2);
+                });
+                break;
+
+        }
+
+        currentUserIndex = 0;
+        displayCurrentUser();
+    }
+
+
+
 
     private void loadUsers() {
         FirebaseUser me = auth.getCurrentUser();
@@ -225,8 +298,7 @@ public class DiscoveryActivity extends AppCompatActivity {
 
                     Log.d(TAG, "Loaded users (excl. me): " + userList.size());
                     if (!userList.isEmpty()) {
-                        currentUserIndex = 0;
-                        displayCurrentUser();
+                        fetchAllMatchingScores(myUid);
                     } else {
                         Toast.makeText(this, "No users found", Toast.LENGTH_SHORT).show();
                     }
@@ -236,6 +308,41 @@ public class DiscoveryActivity extends AppCompatActivity {
                     Toast.makeText(this, "Error loading users: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
+
+
+
+    private void fetchAllMatchingScores(String myUid) {
+        for (UserDto other : userList) {
+            other.getMatchingScores(myUid)
+                    .addOnSuccessListener(map -> {
+                        if (map != null) {
+                            Object raw = map.get("Total score"); // or "score", depending on your schema
+                            if (raw instanceof Number) {
+                                other.setMatchingScore(((Number) raw).doubleValue());
+                            } else {
+                                try {
+                                    other.setMatchingScore(Double.parseDouble(String.valueOf(raw)));
+                                } catch (Exception e) {
+                                    other.setMatchingScore(0.0);
+                                }
+                            }
+                        } else {
+                            other.setMatchingScore(0.0);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        Log.e(TAG, "Failed to fetch match score for " + other.getUserID(), e);
+                        other.setMatchingScore(0.0);
+                    });
+        }
+
+        // Show the first user while scores load
+        if (!userList.isEmpty()) {
+            currentUserIndex = 0;
+            displayCurrentUser();
+        }
+    }
+
 
     private void displayCurrentUser() {
         if (userList.isEmpty() || currentUserIndex >= userList.size()) return;
@@ -516,4 +623,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         return (int) TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
     }
+
+
+
 }
