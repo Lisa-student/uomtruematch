@@ -1,7 +1,5 @@
 package com.mcsp.truematch.data.model;
 
-import com.google.firebase.Timestamp;
-
 public class NormalizedScores {
     private Double appUsage;
     private Double distanceWalked;
@@ -12,31 +10,65 @@ public class NormalizedScores {
     private String updatedAt;
     private Double total;
 
-    public NormalizedScores() { }
+    public NormalizedScores() {
+    }
 
     // Getters and setters
-    public Double getAppUsage() { return appUsage; }
+    public Double getAppUsage() {
+        return appUsage;
+    }
+
     public void setAppUsage(Double appOpens) {
         this.appUsage = appOpens;
     }
 
-    public Double getDistanceWalked() { return distanceWalked; }
-    public void setDistanceWalked(Double distanceWalked) { this.distanceWalked = distanceWalked; }
+    public Double getDistanceWalked() {
+        return distanceWalked;
+    }
 
-    public Double getMobility() { return mobility; }
-    public void setMobility(Double mobility) { this.mobility = mobility; }
+    public void setDistanceWalked(Double distanceWalked) {
+        this.distanceWalked = distanceWalked;
+    }
 
-    public Double getResponseTime() { return dateActivity; }
-    public void setResponseTime(Double responseTime) { this.dateActivity = responseTime; }
+    public Double getMobility() {
+        return mobility;
+    }
 
-    public Double getSleep() { return sleep; }
-    public void setSleep(Double sleep) { this.sleep = sleep; }
+    public void setMobility(Double mobility) {
+        this.mobility = mobility;
+    }
 
-    public Double getSocialMediaUsage() { return socialMediaUsage; }
-    public void setSocialMediaUsage(Double socialMediaUsage) { this.socialMediaUsage = socialMediaUsage; }
+    public Double getResponseTime() {
+        return dateActivity;
+    }
 
-    public String getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+    public void setResponseTime(Double responseTime) {
+        this.dateActivity = responseTime;
+    }
+
+    public Double getSleep() {
+        return sleep;
+    }
+
+    public void setSleep(Double sleep) {
+        this.sleep = sleep;
+    }
+
+    public Double getSocialMediaUsage() {
+        return socialMediaUsage;
+    }
+
+    public void setSocialMediaUsage(Double socialMediaUsage) {
+        this.socialMediaUsage = socialMediaUsage;
+    }
+
+    public String getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(String updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
     public Double getDateActivity() {
         return dateActivity;

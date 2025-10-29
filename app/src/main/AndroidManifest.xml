@@ -54,23 +54,23 @@
         </activity>
 
         <!-- 业务页面 -->
-        <activity android:name=".ui.ThisIsMeActivity" />
-        <activity android:name=".ui.GenderActivity" />
-        <activity android:name=".ui.PhotoActivity" />
+        <activity android:name=".ui.auth.ThisIsMeActivity" />
+        <activity android:name=".ui.auth.GenderActivity" />
+        <activity android:name=".ui.auth.PhotoActivity" />
         <activity android:name=".ui.auth.RegisterActivity" />
         <activity android:name=".ui.auth.LoginActivity" />
-        <activity android:name=".ui.ProfileActivity" />
-        <activity android:name=".ui.ProfileReviewActivity" />
-        <activity android:name=".ui.ProfileEditNameActivity" />
-        <activity android:name=".ui.ProfileEditGenderActivity" />
-        <activity android:name=".ui.ProfileEditPhotoActivity" />
-        <activity android:name=".ui.ProfileEditEmailActivity" />
-        <activity android:name=".ui.ProfileEditLanguageActivity" />
-        <activity android:name=".ui.ProfileEditBirthdayActivity" />
-        <activity android:name=".ui.ProfileEditDescriptionActivity" />
-        <activity android:name=".ui.LanguageActivity" />
-        <activity android:name=".ui.TagsActivity" />
-        <activity android:name=".ui.RegisterFinalActivity" />
+        <activity android:name=".ui.profile.ProfileActivity" />
+        <activity android:name=".ui.profile.ProfileReviewActivity" />
+        <activity android:name=".ui.profile.ProfileEditNameActivity" />
+        <activity android:name=".ui.profile.ProfileEditGenderActivity" />
+        <activity android:name=".ui.profile.ProfileEditPhotoActivity" />
+        <activity android:name=".ui.profile.ProfileEditEmailActivity" />
+        <activity android:name=".ui.profile.ProfileEditLanguageActivity" />
+        <activity android:name=".ui.profile.ProfileEditBirthdayActivity" />
+        <activity android:name=".ui.profile.ProfileEditDescriptionActivity" />
+        <activity android:name=".ui.auth.LanguageActivity" />
+        <activity android:name=".ui.auth.TagsActivity" />
+        <activity android:name=".ui.auth.RegisterFinalActivity" />
         <activity android:name=".ui.discovery.DiscoveryActivity" />
         <activity android:name=".ui.chats.ChatActivity" />
         <activity android:name=".ui.chats.ChatListActivity" />

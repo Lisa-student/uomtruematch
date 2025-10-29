@@ -4,12 +4,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
-import android.os.PowerManager;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
@@ -18,35 +16,35 @@ import com.mcsp.truematch.R;
 
 public abstract class BaseTrackerService extends Service {
 
-    private PowerManager.WakeLock wakeLock;
+    protected static final String CHANNEL_ID = "tracker_service_channel";
     protected Handler handler = new Handler();
     protected Runnable periodicTask;
-    protected static final String CHANNEL_ID = "tracker_service_channel";
 
     // Configuration - override these in child classes
     protected abstract String getServiceName();
+
     protected abstract int getNotificationId();
+
     protected abstract long getIntervalMillis();
+
     protected abstract void performTask();
+
     protected abstract String getNotificationContent();
 
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d("BaseTrackerService", "🚀 " + getServiceName() + " started");
+        log(">> " + getServiceName() + " started");
 
-        SharedWakeLockManager.acquire(this); // ✅ shared
+        SharedWakeLockManager.acquire(this);
         createNotificationChannel();
         startForeground(getNotificationId(), createNotification());
         startPeriodicTracking();
     }
+
     protected void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Background Tracking Services",
-                    NotificationManager.IMPORTANCE_LOW
-            );
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Background Tracking Services", NotificationManager.IMPORTANCE_LOW);
             channel.setDescription("Multiple background tracking services");
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
@@ -56,12 +54,7 @@ public abstract class BaseTrackerService extends Service {
     }
 
     protected Notification createNotification() {
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("TrueMatch - " + getServiceName())
-                .setContentText(getNotificationContent())
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setOngoing(true);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID).setContentTitle("TrueMatch - " + getServiceName()).setContentText(getNotificationContent()).setSmallIcon(R.drawable.ic_launcher_foreground).setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true);
 
         // For Android 14+, set the foreground service behavior
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -75,7 +68,7 @@ public abstract class BaseTrackerService extends Service {
         periodicTask = new Runnable() {
             @Override
             public void run() {
-                Log.d("BaseTrackerService", "🔄 " + getServiceName() + " performing task");
+                log("O " + getServiceName() + " performing task");
                 performTask();
                 handler.postDelayed(this, getIntervalMillis());
             }
@@ -84,13 +77,7 @@ public abstract class BaseTrackerService extends Service {
     }
 
     protected void updateNotification(String text) {
-        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("TrueMatch - " + getServiceName())
-                .setContentText(text)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setOngoing(true)
-                .build();
+        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID).setContentTitle("TrueMatch - " + getServiceName()).setContentText(text).setSmallIcon(R.drawable.ic_launcher_foreground).setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true).build();
 
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) {
@@ -98,12 +85,12 @@ public abstract class BaseTrackerService extends Service {
         }
     }
 
-     @Override
+    @Override
     public void onDestroy() {
         super.onDestroy();
         handler.removeCallbacks(periodicTask);
-        SharedWakeLockManager.release(); // ✅ shared release
-        Log.d("BaseTrackerService", "🔴 " + getServiceName() + " destroyed");
+        SharedWakeLockManager.release();
+        log("X " + getServiceName() + " destroyed");
         if (handler != null && periodicTask != null) {
             handler.removeCallbacks(periodicTask);
         }
@@ -112,5 +99,9 @@ public abstract class BaseTrackerService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    private void log(String message) {
+        Log.d(getClass().getName(), message);
     }
 }

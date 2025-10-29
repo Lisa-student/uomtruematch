@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.os.Bundle;
 import android.widget.Button;
@@ -20,25 +20,27 @@ import com.mcsp.truematch.data.repository.UserRepository;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ProfileEditDescriptionActivity extends AppCompatActivity {
+public class ProfileEditNameActivity extends AppCompatActivity {
 
     private AuthRepository authRepository;
     private UserRepository userRepository;
-    private EditText editDescription;
+    private EditText editFirstName;
+    private EditText editLastName;
     private Button btnSave;
     private String userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_profile_edit_description);
+        setContentView(R.layout.activity_profile_edit_name);
 
         authRepository = new AuthRepository(new FirebaseAuthDataSource());
         userRepository = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
 
         // UI Elements
         ImageButton btnBack = findViewById(R.id.btnBack);
-        editDescription = findViewById(R.id.editDescription);
+        editFirstName = findViewById(R.id.editFirstName);
+        editLastName = findViewById(R.id.editLastName);
         btnSave = findViewById(R.id.btnSave);
 
         // Back button
@@ -55,7 +57,7 @@ public class ProfileEditDescriptionActivity extends AppCompatActivity {
         }
 
         // Save button
-        btnSave.setOnClickListener(v -> saveDescriptionChanges());
+        btnSave.setOnClickListener(v -> saveNameChanges());
     }
 
     private void loadUserData() {
@@ -63,10 +65,12 @@ public class ProfileEditDescriptionActivity extends AppCompatActivity {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserDto user = task.getResult();
 
-                if (user.getBiography() != null && !user.getBiography().isEmpty()) {
-                    editDescription.setText(user.getBiography());
-                    // Move cursor to end of text
-                    editDescription.setSelection(user.getBiography().length());
+                if (user.getFirstName() != null) {
+                    editFirstName.setText(user.getFirstName());
+                }
+
+                if (user.getLastName() != null) {
+                    editLastName.setText(user.getLastName());
                 }
             } else {
                 Toast.makeText(this, "Failed to load user data", Toast.LENGTH_SHORT).show();
@@ -74,13 +78,12 @@ public class ProfileEditDescriptionActivity extends AppCompatActivity {
         });
     }
 
-    private void saveDescriptionChanges() {
-        String description = editDescription.getText().toString().trim();
+    private void saveNameChanges() {
+        String firstName = editFirstName.getText().toString().trim();
+        String lastName = editLastName.getText().toString().trim();
 
-        // Description can be empty, so no validation needed
-        // But you could add a character limit if needed
-        if (description.length() > 500) {
-            Toast.makeText(this, "Description must be less than 500 characters", Toast.LENGTH_SHORT).show();
+        if (firstName.isEmpty()) {
+            Toast.makeText(this, "First name cannot be empty", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -88,16 +91,17 @@ public class ProfileEditDescriptionActivity extends AppCompatActivity {
         btnSave.setEnabled(false);
 
         Map<String, Object> updates = new HashMap<>();
-        updates.put("biography", description);
+        updates.put("firstName", firstName);
+        updates.put("lastName", lastName);
 
         userRepository.updateUser(userId, updates).addOnCompleteListener(task -> {
             btnSave.setEnabled(true);
 
             if (task.isSuccessful()) {
-                Toast.makeText(this, "Description updated successfully", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Name updated successfully", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Failed to update description", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Failed to update name", Toast.LENGTH_SHORT).show();
             }
         });
     }

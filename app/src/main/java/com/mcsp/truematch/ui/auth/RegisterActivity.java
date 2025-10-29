@@ -6,12 +6,11 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
-import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
+import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.UserRepository;
 
@@ -48,7 +47,6 @@ public class RegisterActivity extends AppCompatActivity {
         viewModel.getRegistrationSuccess().observe(this, success -> {
             if (Boolean.TRUE.equals(success)) {
                 Toast.makeText(this, "✅ Registration successful!", Toast.LENGTH_SHORT).show();
-                // TODO: Navigate to Profile screen
             }
         });
 

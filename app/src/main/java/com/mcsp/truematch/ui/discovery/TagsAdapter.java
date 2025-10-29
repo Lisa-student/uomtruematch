@@ -40,7 +40,7 @@ public class TagsAdapter extends RecyclerView.Adapter<TagsAdapter.TagViewHolder>
     }
 
     static class TagViewHolder extends RecyclerView.ViewHolder {
-        private TextView tagText;
+        private final TextView tagText;
 
         public TagViewHolder(@NonNull View itemView) {
             super(itemView);

@@ -25,24 +25,37 @@ import java.util.Set;
 
 public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private static final int TYPE_TEXT_ME           = 1;
-    private static final int TYPE_TEXT_OTHER        = 2;
+    private static final int TYPE_TEXT_ME = 1;
+    private static final int TYPE_TEXT_OTHER = 2;
     private static final int TYPE_DATE_SENT_COMPACT = 3; // 我发出-收起
     private static final int TYPE_DATE_SENT_DETAILS = 4; // 我发出-展开
-    private static final int TYPE_DATE_RECEIVED     = 5; // 我收到
+    private static final int TYPE_DATE_RECEIVED = 5; // 我收到
 
     private final String myUid;
-    private List<MessageDto> data = new ArrayList<>();
-
     private final Set<String> expandedInviteIds = new HashSet<>();
+    private List<MessageDto> data = new ArrayList<>();
     private String activeMyInviteId = null;
     private String activeOtherInviteId = null;
+    private OnInviteActionListener inviteListener;
+
+    public ChatAdapter(String myUid) {
+        this.myUid = myUid;
+        setHasStableIds(true);
+    }
+
+    private static String formatTime(Timestamp ts) {
+        if (ts == null) return "";
+        try {
+            return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(ts.toDate());
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     public void setActiveOtherInviteId(String id) {
         this.activeOtherInviteId = id;
         notifyDataSetChanged();
     }
-
-    public ChatAdapter(String myUid) { this.myUid = myUid; }
 
     public void setMessages(List<MessageDto> msgs) {
         this.data = (msgs != null) ? msgs : new ArrayList<>();
@@ -64,15 +77,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
-    public interface OnInviteActionListener {
-        void onViewDetails(@NonNull MessageDto inviteMsg);
-        void onEditDate(@NonNull MessageDto inviteMsg);
-        void onAccept(@NonNull MessageDto inviteMsg);
-        void onDecline(@NonNull MessageDto inviteMsg);
-        void onCheckIn(@NonNull MessageDto inviteMsg);
+    public void setInviteActionListener(OnInviteActionListener l) {
+        this.inviteListener = l;
     }
-    private OnInviteActionListener inviteListener;
-    public void setInviteActionListener(OnInviteActionListener l) { this.inviteListener = l; }
 
     @Override
     public int getItemViewType(int position) {
@@ -125,50 +132,65 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-    @Override public int getItemCount() { return data.size(); }
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
 
     private boolean isMyInviteActive(MessageDto m) {
-        return "date_invite".equals(m.getType())
-                && m.getSenderId() != null
-                && m.getSenderId().equals(myUid)
-                && m.getInviteId() != null
-                && m.getInviteId().equals(activeMyInviteId);
+        return "date_invite".equals(m.getType()) && m.getSenderId() != null && m.getSenderId().equals(myUid) && m.getInviteId() != null && m.getInviteId().equals(activeMyInviteId);
     }
 
     // ================== 各种 ViewHolder ==================
 
+    public interface OnInviteActionListener {
+        void onViewDetails(@NonNull MessageDto inviteMsg);
+
+        void onEditDate(@NonNull MessageDto inviteMsg);
+
+        void onAccept(@NonNull MessageDto inviteMsg);
+
+        void onDecline(@NonNull MessageDto inviteMsg);
+
+        void onCheckIn(@NonNull MessageDto inviteMsg);
+    }
+
     static class TextVH extends RecyclerView.ViewHolder {
         TextView tvMessage, tvTime;
+
         TextVH(@NonNull View itemView) {
             super(itemView);
             tvMessage = itemView.findViewById(R.id.tvMessage);
-            tvTime    = itemView.findViewById(R.id.tvTime);
+            tvTime = itemView.findViewById(R.id.tvTime);
         }
+
         void bind(MessageDto m) {
             if (tvMessage != null) tvMessage.setText(m.getText() == null ? "" : m.getText());
-            if (tvTime != null)    tvTime.setText(formatTime(m.getTimestamp()));
+            if (tvTime != null) tvTime.setText(formatTime(m.getTimestamp()));
         }
     }
 
-    /** 我发出 - 收起 */
+    /**
+     * 我发出 - 收起
+     */
     static class SentCompactVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation, tvWaiting;
         View btnMore;
 
         SentCompactVH(@NonNull View itemView) {
             super(itemView);
-            tvTime     = itemView.findViewById(R.id.tvInviteTime);
+            tvTime = itemView.findViewById(R.id.tvInviteTime);
             tvLocation = itemView.findViewById(R.id.tvInviteLocation);
-            tvWaiting  = itemView.findViewById(R.id.tvWaiting);
-            btnMore    = itemView.findViewById(R.id.btnMore);
+            tvWaiting = itemView.findViewById(R.id.tvWaiting);
+            btnMore = itemView.findViewById(R.id.btnMore);
         }
 
         void bind(MessageDto m, OnInviteActionListener l, boolean enabled) {
             Map<String, Object> date = m.getDate();
-            String time = date != null && date.get("timeIso")  != null ? String.valueOf(date.get("timeIso"))  : "-";
-            String loc  = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
+            String time = date != null && date.get("timeIso") != null ? String.valueOf(date.get("timeIso")) : "-";
+            String loc = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
 
-            if (tvTime != null)     tvTime.setText("Time: " + time);
+            if (tvTime != null) tvTime.setText("Time: " + time);
             if (tvLocation != null) tvLocation.setText("Location: " + loc);
 
             // 根据消息 status 显示“waiting/accepted/declined”
@@ -189,13 +211,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (btnMore != null) {
                 btnMore.setEnabled(enabled);
                 if (enabled) {
-                    btnMore.setOnClickListener(v ->
-                            new AlertDialog.Builder(itemView.getContext())
-                                    .setTitle("Date details")
-                                    .setMessage("Time: " + time + "\nLocation: " + loc)
-                                    .setPositiveButton("OK", (d, w) -> { if (l != null) l.onViewDetails(m); })
-                                    .show()
-                    );
+                    btnMore.setOnClickListener(v -> new AlertDialog.Builder(itemView.getContext()).setTitle("Date details").setMessage("Time: " + time + "\nLocation: " + loc).setPositiveButton("OK", (d, w) -> {
+                        if (l != null) l.onViewDetails(m);
+                    }).show());
                 } else {
                     btnMore.setOnClickListener(null);
                 }
@@ -203,7 +221,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-    /** 我发出 - 展开 */
+    /**
+     * 我发出 - 展开
+     */
     static class SentDetailsVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation;
         View btnCheckIn;
@@ -211,50 +231,58 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         SentDetailsVH(@NonNull View itemView) {
             super(itemView);
-            tvTime        = itemView.findViewById(R.id.tvInviteTime);
-            tvLocation    = itemView.findViewById(R.id.tvInviteLocation);
-            btnCheckIn    = itemView.findViewById(R.id.btnCheckIn);
+            tvTime = itemView.findViewById(R.id.tvInviteTime);
+            tvLocation = itemView.findViewById(R.id.tvInviteLocation);
+            btnCheckIn = itemView.findViewById(R.id.btnCheckIn);
             clickableCard = itemView.findViewById(R.id.cardClickableArea);
             if (clickableCard == null) clickableCard = itemView;
         }
 
         void bind(MessageDto m, OnInviteActionListener l, boolean enabled) {
             Map<String, Object> date = m.getDate();
-            String time = date != null && date.get("timeIso")  != null ? String.valueOf(date.get("timeIso"))  : "-";
-            String loc  = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
+            String time = date != null && date.get("timeIso") != null ? String.valueOf(date.get("timeIso")) : "-";
+            String loc = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
 
-            if (tvTime != null)     tvTime.setText(time);
+            if (tvTime != null) tvTime.setText(time);
             if (tvLocation != null) tvLocation.setText(loc);
 
             itemView.setAlpha(enabled ? 1f : 0.45f);
 
             if (btnCheckIn != null) {
                 btnCheckIn.setEnabled(enabled);
-                btnCheckIn.setOnClickListener(enabled ? v -> { if (l != null) l.onCheckIn(m); } : null);
+                btnCheckIn.setOnClickListener(enabled ? v -> {
+                    if (l != null) l.onCheckIn(m);
+                } : null);
             }
             if (clickableCard != null) {
                 clickableCard.setEnabled(enabled);
-                clickableCard.setOnClickListener(enabled ? v -> { if (l != null) l.onEditDate(m); } : null);
+                clickableCard.setOnClickListener(enabled ? v -> {
+                    if (l != null) l.onEditDate(m);
+                } : null);
             }
         }
     }
 
-    /** 我收到（Time/Place + Accept/Decline） */
+    /**
+     * 我收到（Time/Place + Accept/Decline）
+     */
     static class ReceivedVH extends RecyclerView.ViewHolder {
         TextView tvTime, tvLocation;
         Button btnAccept, btnDecline;
+
         ReceivedVH(@NonNull View itemView) {
             super(itemView);
-            tvTime     = itemView.findViewById(R.id.tvInviteTime);
+            tvTime = itemView.findViewById(R.id.tvInviteTime);
             tvLocation = itemView.findViewById(R.id.tvInviteLocation);
-            btnAccept  = itemView.findViewById(R.id.btnAccept);
+            btnAccept = itemView.findViewById(R.id.btnAccept);
             btnDecline = itemView.findViewById(R.id.btnDecline);
         }
+
         void bind(MessageDto m, OnInviteActionListener l, String activeOtherInviteId) {
             Map<String, Object> date = m.getDate();
-            String time = date != null && date.get("timeIso")  != null ? String.valueOf(date.get("timeIso"))  : "-";
-            String loc  = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
-            if (tvTime != null)     tvTime.setText(time);
+            String time = date != null && date.get("timeIso") != null ? String.valueOf(date.get("timeIso")) : "-";
+            String loc = date != null && date.get("location") != null ? String.valueOf(date.get("location")) : "-";
+            if (tvTime != null) tvTime.setText(time);
             if (tvLocation != null) tvLocation.setText(loc);
 
             String status = m.getStatus() == null ? "pending" : m.getStatus().toLowerCase(Locale.ROOT);
@@ -262,8 +290,14 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             // 如果这条邀请已经被处理（accepted/declined），按钮禁用
             if (!"pending".equals(status)) {
                 itemView.setAlpha(0.5f);
-                if (btnAccept != null) { btnAccept.setEnabled(false); btnAccept.setOnClickListener(null); }
-                if (btnDecline != null){ btnDecline.setEnabled(false); btnDecline.setOnClickListener(null); }
+                if (btnAccept != null) {
+                    btnAccept.setEnabled(false);
+                    btnAccept.setOnClickListener(null);
+                }
+                if (btnDecline != null) {
+                    btnDecline.setEnabled(false);
+                    btnDecline.setOnClickListener(null);
+                }
                 return;
             }
 
@@ -279,15 +313,6 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 btnDecline.setEnabled(isLatest);
                 btnDecline.setOnClickListener(isLatest && l != null ? v -> l.onDecline(m) : null);
             }
-        }
-    }
-
-    private static String formatTime(Timestamp ts) {
-        if (ts == null) return "";
-        try {
-            return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(ts.toDate());
-        } catch (Exception e) {
-            return "";
         }
     }
 }

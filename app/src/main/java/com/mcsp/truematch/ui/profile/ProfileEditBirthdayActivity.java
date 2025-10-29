@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
@@ -103,20 +103,14 @@ public class ProfileEditBirthdayActivity extends AppCompatActivity {
         int month = calendar.get(Calendar.MONTH);
         int day = calendar.get(Calendar.DAY_OF_MONTH);
 
-        DatePickerDialog datePickerDialog = new DatePickerDialog(
-                this,
-                (view, selectedYear, selectedMonth, selectedDay) -> {
-                    Calendar selectedCalendar = Calendar.getInstance();
-                    selectedCalendar.set(selectedYear, selectedMonth, selectedDay, 0, 0, 0);
-                    selectedCalendar.set(Calendar.MILLISECOND, 0);
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, selectedYear, selectedMonth, selectedDay) -> {
+            Calendar selectedCalendar = Calendar.getInstance();
+            selectedCalendar.set(selectedYear, selectedMonth, selectedDay, 0, 0, 0);
+            selectedCalendar.set(Calendar.MILLISECOND, 0);
 
-                    selectedDate = selectedCalendar.getTime();
-                    textSelectedDate.setText(dateFormat.format(selectedDate));
-                },
-                year,
-                month,
-                day
-        );
+            selectedDate = selectedCalendar.getTime();
+            textSelectedDate.setText(dateFormat.format(selectedDate));
+        }, year, month, day);
 
         // Set max date to today (can't be born in the future)
         datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());

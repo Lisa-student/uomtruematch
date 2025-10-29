@@ -51,34 +51,35 @@ public class LocationTrackerService extends BaseTrackerService {
     protected void performTask() {
         updateCount++;
 
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
 
             fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                 if (location != null) {
                     saveLocation(location);
-                    Log.d("LocationService", "📍 Location logged: " +
-                            location.getLatitude() + ", " + location.getLongitude());
+                    log(">> Location logged: " + location.getLatitude() + ", " + location.getLongitude());
                     updateNotification("Location updated #" + updateCount);
                 } else {
-                    Log.d("LocationService", "📍 No location available");
+                    log("! No location available");
                 }
             }).addOnFailureListener(e -> {
-                Log.e("LocationService", "❌ Location error: " + e.getMessage());
+                Log.e(getClass().getName(), "X Location error: " + e.getMessage());
             });
         } else {
-            Log.d("LocationService", "📍 No location permission");
+            log("! No location permission");
         }
     }
 
     private void saveLocation(Location location) {
         if (SessionManager.isUserLoggedIn()) {
             String userId = SessionManager.getLoggedInUser().getUid();
-            locationRepository.saveLocation(userId,
-                    location.getLatitude(),
-                    location.getLongitude());
+            locationRepository.saveLocation(userId, location.getLatitude(), location.getLongitude());
         } else {
-            Log.d("LocationService", "⚠️ User not logged in - skipping location save");
+            log("! User not logged in - skipping location save");
         }
     }
+
+    private void log(String message) {
+        Log.d(getClass().getName(), message);
+    }
+
 }

@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.auth;
 
 import android.view.LayoutInflater;
 import android.view.View;

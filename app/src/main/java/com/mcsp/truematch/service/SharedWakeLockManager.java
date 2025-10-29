@@ -6,9 +6,7 @@ import android.util.Log;
 
 public class SharedWakeLockManager {
 
-    private static final String TAG = "SharedWakeLockManager";
     private static final String WAKELOCK_TAG = "TrueMatch::SharedWakeLock";
-
     private static PowerManager.WakeLock wakeLock;
 
     public static synchronized void acquire(Context context) {
@@ -21,10 +19,10 @@ public class SharedWakeLockManager {
 
             if (!wakeLock.isHeld()) {
                 wakeLock.acquire();
-                Log.d(TAG, "🔋 WakeLock acquired (shared)");
+                log(">> WakeLock acquired (shared)");
             }
         } catch (Exception e) {
-            Log.e(TAG, "❌ Failed to acquire shared WakeLock", e);
+            loge("X Failed to acquire shared WakeLock", e);
         }
     }
 
@@ -32,14 +30,23 @@ public class SharedWakeLockManager {
         try {
             if (wakeLock != null && wakeLock.isHeld()) {
                 wakeLock.release();
-                Log.d(TAG, "🔋 WakeLock released (shared)");
+                log("🔋 WakeLock released (shared)");
             }
         } catch (Exception e) {
-            Log.e(TAG, "❌ Failed to release shared WakeLock", e);
+            loge("X Failed to release shared WakeLock", e);
         }
     }
 
     public static synchronized boolean isHeld() {
         return wakeLock != null && wakeLock.isHeld();
     }
+    
+    public static void log(String message) {
+        Log.d(SharedWakeLockManager.class.getName(), message);
+    }
+
+    public static void loge(String message, Exception exception) {
+        Log.e(SharedWakeLockManager.class.getName(), message, exception);
+    }
+
 }

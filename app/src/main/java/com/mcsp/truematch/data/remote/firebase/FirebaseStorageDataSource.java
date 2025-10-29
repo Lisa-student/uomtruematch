@@ -19,8 +19,7 @@ public class FirebaseStorageDataSource {
             }
             // Return download URL after upload
             return userImageReference.getDownloadUrl();
-            }
-        );
+        });
     }
 
 }

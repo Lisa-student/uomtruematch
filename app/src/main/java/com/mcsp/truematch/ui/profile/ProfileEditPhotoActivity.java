@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.content.Intent;
 import android.graphics.Bitmap;

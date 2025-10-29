@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.auth;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
@@ -37,11 +37,11 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
     private static final int STEP = 6;   // 最后一页
     private static final int TOTAL = 6;
-    private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private EditText etEmail, etPassword;
     private FloatingActionButton fab;
-    private RegistrationData reg;            // 前面页面传下来的注册数据
     private UserRepository userRepo;
+    private RegistrationData reg;            // 前面页面传下来的注册数据
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -125,7 +125,7 @@ public class RegisterFinalActivity extends AppCompatActivity {
 
             // —— 组装 UserDto ——（只通过 UserRepository 保存）
             UserDto dto = new UserDto();
-            dto.setUserID(fbUser.getUid());              // ⚠️ Repository/FirestoreDataSource 需用此 UID 作为文档ID
+            dto.setUserID(fbUser.getUid());
             dto.setFirstName(reg.firstName);
             dto.setLastName(reg.lastName);
             dto.setBirthDate(reg.birthDate);
@@ -164,20 +164,17 @@ public class RegisterFinalActivity extends AppCompatActivity {
         setLoading(false);
         Toast.makeText(this, "Welcome!", Toast.LENGTH_SHORT).show();
 
-        // ✅ 新增：确保已登录并启动所有跟踪服务
         FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
         if (current != null) {
             SessionManager.setLoggedInUser(current);
             CustomServiceManager.startAllTrackingServices(this);
         }
 
-        // ✅ 原有逻辑不变：跳转到 Discovery 并清栈
         Intent i = new Intent(this, com.mcsp.truematch.ui.discovery.DiscoveryActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
         finish();
     }
-
 
     private void setLoading(boolean loading) {
         fab.setEnabled(!loading);

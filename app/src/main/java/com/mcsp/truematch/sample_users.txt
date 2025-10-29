@@ -1,0 +1,25 @@
+# sample users
+
+Luke Harris (male)
+Email: luke@mail.com
+PW: luke1234
+
+Mia Patel (female)
+Email: mia@mail.com
+PW: mia12345
+
+Jack Nguyen (male)
+Email: jack@mail.com
+PW: jack1234
+
+Chloe Martin (female)
+Email: chloe@mail.com
+PW: chloe123
+
+Ethan Walker (male)
+Email: ethan@mail.com
+PW: ethan123
+
+Olivia Papadopoulos (female)
+Email: olivia@mail.com
+PW: olivia12

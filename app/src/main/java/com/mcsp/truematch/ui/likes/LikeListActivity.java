@@ -23,11 +23,11 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
-import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
 import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 import com.mcsp.truematch.ui.discovery.UserDetailsActivity;
+import com.mcsp.truematch.ui.profile.ProfileActivity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,13 +47,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LikeListActivity extends AppCompatActivity {
 
     private static final String TAG = "LikeListActivity";
-
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private RecyclerView rv;
     private LikedUsersAdapter adapter;
-
     private BottomNavigationView nav;
-
-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String myUid;
 
     @Override
@@ -73,23 +70,18 @@ public class LikeListActivity extends AppCompatActivity {
         rv.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new LikedUsersAdapter(item -> {
-            if (item == null || item.user == null || TextUtils.isEmpty(item.user.getUserID())) return;
+            if (item == null || item.user == null || TextUtils.isEmpty(item.user.getUserID()))
+                return;
             Intent it = new Intent(this, UserDetailsActivity.class);
             it.putExtra(UserDetailsActivity.EXTRA_USER_ID, item.user.getUserID());
             startActivity(it);
         }, userId -> {
             // 点击红色删除按钮后才删除
-            db.collection("likes")
-                    .whereEqualTo("likerId", myUid)
-                    .whereEqualTo("likedUserId", userId)
-                    .get()
-                    .addOnSuccessListener(s -> {
-                        for (DocumentSnapshot d : s.getDocuments()) d.getReference().delete();
-                        adapter.removeByUserId(userId);
-                        Toast.makeText(this, "Removed", Toast.LENGTH_SHORT).show();
-                    })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, "Delete failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            db.collection("likes").whereEqualTo("likerId", myUid).whereEqualTo("likedUserId", userId).get().addOnSuccessListener(s -> {
+                for (DocumentSnapshot d : s.getDocuments()) d.getReference().delete();
+                adapter.removeByUserId(userId);
+                Toast.makeText(this, "Removed", Toast.LENGTH_SHORT).show();
+            }).addOnFailureListener(e -> Toast.makeText(this, "Delete failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
         });
         rv.setAdapter(adapter);
 
@@ -100,48 +92,42 @@ public class LikeListActivity extends AppCompatActivity {
 
     private void loadData() {
         // 先拿“我喜欢的”
-        db.collection("likes")
-                .whereEqualTo("likerId", myUid)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    List<String> likedIds = new ArrayList<>();
-                    for (QueryDocumentSnapshot d : snap) {
-                        String id = d.getString("likedUserId");
-                        if (!TextUtils.isEmpty(id) && !id.equals(myUid) && !likedIds.contains(id)) {
-                            likedIds.add(id);
-                        }
-                    }
-                    if (likedIds.isEmpty()) {
-                        adapter.submit(new ArrayList<>());
-                        return;
-                    }
+        db.collection("likes").whereEqualTo("likerId", myUid).get().addOnSuccessListener(snap -> {
+            List<String> likedIds = new ArrayList<>();
+            for (QueryDocumentSnapshot d : snap) {
+                String id = d.getString("likedUserId");
+                if (!TextUtils.isEmpty(id) && !id.equals(myUid) && !likedIds.contains(id)) {
+                    likedIds.add(id);
+                }
+            }
+            if (likedIds.isEmpty()) {
+                adapter.submit(new ArrayList<>());
+                return;
+            }
 
-                    Collections.shuffle(likedIds, new Random());
+            Collections.shuffle(likedIds, new Random());
 
-                    // 再拿“谁喜欢我”，用于标记互相喜欢
-                    db.collection("likes")
-                            .whereEqualTo("likedUserId", myUid)
-                            .get()
-                            .addOnSuccessListener(snap2 -> {
-                                Set<String> whoLikesMe = new HashSet<>();
-                                for (DocumentSnapshot d2 : snap2) {
-                                    String liker = d2.getString("likerId");
-                                    if (!TextUtils.isEmpty(liker)) whoLikesMe.add(liker);
-                                }
-                                fetchUsersInBatches(likedIds, whoLikesMe);
-                            })
-                            .addOnFailureListener(e -> {
-                                Log.e(TAG, "load whoLikesMe failed", e);
-                                fetchUsersInBatches(likedIds, new HashSet<>());
-                            });
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "load likedIds failed", e);
-                    Toast.makeText(this, "Failed to load like list", Toast.LENGTH_SHORT).show();
-                });
+            // 再拿“谁喜欢我”，用于标记互相喜欢
+            db.collection("likes").whereEqualTo("likedUserId", myUid).get().addOnSuccessListener(snap2 -> {
+                Set<String> whoLikesMe = new HashSet<>();
+                for (DocumentSnapshot d2 : snap2) {
+                    String liker = d2.getString("likerId");
+                    if (!TextUtils.isEmpty(liker)) whoLikesMe.add(liker);
+                }
+                fetchUsersInBatches(likedIds, whoLikesMe);
+            }).addOnFailureListener(e -> {
+                Log.e(TAG, "load whoLikesMe failed", e);
+                fetchUsersInBatches(likedIds, new HashSet<>());
+            });
+        }).addOnFailureListener(e -> {
+            Log.e(TAG, "load likedIds failed", e);
+            Toast.makeText(this, "Failed to load like list", Toast.LENGTH_SHORT).show();
+        });
     }
 
-    /** Firestore whereIn 一次最多 10 个，做个分页 */
+    /**
+     * Firestore whereIn 一次最多 10 个，做个分页
+     */
     private void fetchUsersInBatches(List<String> ids, Set<String> whoLikesMe) {
         List<LikedUsersAdapter.Item> result = new ArrayList<>();
         final int PAGE = 10;
@@ -161,53 +147,53 @@ public class LikeListActivity extends AppCompatActivity {
                 List<String> commit = new ArrayList<>(batch);
                 batch.clear();
 
-                db.collection("users")
-                        .whereIn(FieldPath.documentId(), commit)
-                        .get()
-                        .addOnSuccessListener(q -> {
-                            for (DocumentSnapshot u : q.getDocuments()) {
-                                UserDto dto = u.toObject(UserDto.class);
-                                if (dto == null) dto = new UserDto();
-                                dto.setUserID(u.getId());
-                                boolean mutual = whoLikesMe.contains(dto.getUserID());
-                                result.add(new LikedUsersAdapter.Item(dto, mutual));
-                            }
-                            adapter.submit(result);
-                            if (remaining.decrementAndGet() == 0) {
-                                // All batches done → randomise the final list and submit once
-                                Collections.shuffle(result, new Random());
-                                adapter.submit(new ArrayList<>(result));
-                            }
-                        })
-                        .addOnFailureListener(e -> {
-                            Log.e(TAG, "fetch users failed", e);
-                            if (remaining.decrementAndGet() == 0) {
-                                // Even with failures, submit whatever we have (still shuffled)
-                                Collections.shuffle(result, new Random());
-                                adapter.submit(new ArrayList<>(result));
-                            }
-                        });
+                db.collection("users").whereIn(FieldPath.documentId(), commit).get().addOnSuccessListener(q -> {
+                    for (DocumentSnapshot u : q.getDocuments()) {
+                        UserDto dto = u.toObject(UserDto.class);
+                        if (dto == null) dto = new UserDto();
+                        dto.setUserID(u.getId());
+                        boolean mutual = whoLikesMe.contains(dto.getUserID());
+                        result.add(new LikedUsersAdapter.Item(dto, mutual));
+                    }
+                    adapter.submit(result);
+                    if (remaining.decrementAndGet() == 0) {
+                        // All batches done → randomise the final list and submit once
+                        Collections.shuffle(result, new Random());
+                        adapter.submit(new ArrayList<>(result));
+                    }
+                }).addOnFailureListener(e -> {
+                    Log.e(TAG, "fetch users failed", e);
+                    if (remaining.decrementAndGet() == 0) {
+                        // Even with failures, submit whatever we have (still shuffled)
+                        Collections.shuffle(result, new Random());
+                        adapter.submit(new ArrayList<>(result));
+                    }
+                });
             }
         }
     }
 
-    /** 左滑仅露出删除按钮；不自动删除 */
+    /**
+     * 左滑仅露出删除按钮；不自动删除
+     */
     private void attachSwipeReveal() {
         final int revealWidthDp = 96; // 与 item_like_row.xml 中删除按钮宽一致
 
         ItemTouchHelper helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
-            @Override public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) { return false; }
+            @Override
+            public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
+                return false;
+            }
 
-            @Override public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
+            @Override
+            public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
                 // 不删除，立即复位
                 int pos = viewHolder.getBindingAdapterPosition();
                 adapter.notifyItemChanged(pos);
             }
 
             @Override
-            public void onChildDraw(android.graphics.Canvas c, RecyclerView recyclerView,
-                                    RecyclerView.ViewHolder viewHolder, float dX, float dY,
-                                    int actionState, boolean isCurrentlyActive) {
+            public void onChildDraw(android.graphics.Canvas c, RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
                 LikedUsersAdapter.VH vh = (LikedUsersAdapter.VH) viewHolder;
                 float clamp = -dp(vh.itemView, revealWidthDp);
                 float newX = Math.max(clamp, Math.min(0f, dX)); // 限制最大左滑距离
@@ -242,7 +228,8 @@ public class LikeListActivity extends AppCompatActivity {
                     RecyclerView.ViewHolder h = rv.getChildViewHolder(rv.getChildAt(i));
                     if (h instanceof LikedUsersAdapter.VH) {
                         View fg = ((LikedUsersAdapter.VH) h).contentForeground;
-                        if (fg.getTranslationX() != 0f) fg.animate().translationX(0f).setDuration(120).start();
+                        if (fg.getTranslationX() != 0f)
+                            fg.animate().translationX(0f).setDuration(120).start();
                     }
                 }
             }
@@ -250,7 +237,9 @@ public class LikeListActivity extends AppCompatActivity {
         });
     }
 
-    /** 底部导航跳转 */
+    /**
+     * 底部导航跳转
+     */
     private void attachBottomNav() {
         nav = findViewById(R.id.bottomNav);
         if (nav == null) return;
@@ -275,7 +264,7 @@ public class LikeListActivity extends AppCompatActivity {
                 return true; // 当前页
             } else if (id == R.id.nav_dates) {
                 startActivity(new Intent(this, DateScheduleListActivity.class));
-                overridePendingTransition(0,0);
+                overridePendingTransition(0, 0);
                 return true;
             }
             return false;

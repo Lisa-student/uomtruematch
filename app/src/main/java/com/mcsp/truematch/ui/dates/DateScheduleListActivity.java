@@ -1,9 +1,9 @@
 package com.mcsp.truematch.ui.dates;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -20,24 +20,29 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.repository.SessionManager;
+import com.mcsp.truematch.ui.profile.ProfileActivity;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import android.content.Intent;
-import com.mcsp.truematch.ui.dates.QRCheckInActivity;
 
 public class DateScheduleListActivity extends AppCompatActivity {
 
+    // 把两路数据合并、过滤并渲染
+    private final List<DocumentSnapshot> cacheInviter = new ArrayList<>();
+    private final List<DocumentSnapshot> cacheInvitee = new ArrayList<>();
     private FirebaseFirestore db;
     private String me;
-
     private RecyclerView rv;
     private Adapter adapter;
     private ListenerRegistration regInviter;
     private ListenerRegistration regInvitee;
+
+    private static String safeLower(String s) {
+        return s == null ? null : s.toLowerCase(Locale.ROOT);
+    }
 
     private void attachBottomNav() {
         com.google.android.material.bottomnavigation.BottomNavigationView nav = findViewById(R.id.bottomNav);
@@ -58,7 +63,7 @@ public class DateScheduleListActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_profile) {
-                startActivity(new android.content.Intent(this, com.mcsp.truematch.ui.ProfileActivity.class));
+                startActivity(new android.content.Intent(this, ProfileActivity.class));
                 overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_likes) {
@@ -92,27 +97,19 @@ public class DateScheduleListActivity extends AppCompatActivity {
 
     private void listenDates() {
         // 我是发送方：取我发给任何人的
-        regInviter = db.collection("dates")
-                .whereEqualTo("inviterId", me)
-                .addSnapshotListener((snap, e) -> {
-                    if (e != null || snap == null) return;
-                    List<DocumentSnapshot> list = new ArrayList<>(snap.getDocuments());
-                    mergeAndRender(list, /*fromInviter=*/true);
-                });
+        regInviter = db.collection("dates").whereEqualTo("inviterId", me).addSnapshotListener((snap, e) -> {
+            if (e != null || snap == null) return;
+            List<DocumentSnapshot> list = new ArrayList<>(snap.getDocuments());
+            mergeAndRender(list, /*fromInviter=*/true);
+        });
 
         // 我是接收方：取别人发给我的
-        regInvitee = db.collection("dates")
-                .whereEqualTo("inviteeId", me)
-                .addSnapshotListener((snap, e) -> {
-                    if (e != null || snap == null) return;
-                    List<DocumentSnapshot> list = new ArrayList<>(snap.getDocuments());
-                    mergeAndRender(list, /*fromInviter=*/false);
-                });
+        regInvitee = db.collection("dates").whereEqualTo("inviteeId", me).addSnapshotListener((snap, e) -> {
+            if (e != null || snap == null) return;
+            List<DocumentSnapshot> list = new ArrayList<>(snap.getDocuments());
+            mergeAndRender(list, /*fromInviter=*/false);
+        });
     }
-
-    // 把两路数据合并、过滤并渲染
-    private final List<DocumentSnapshot> cacheInviter = new ArrayList<>();
-    private final List<DocumentSnapshot> cacheInvitee = new ArrayList<>();
 
     private void mergeAndRender(List<DocumentSnapshot> latest, boolean fromInviter) {
         if (fromInviter) {
@@ -148,7 +145,7 @@ public class DateScheduleListActivity extends AppCompatActivity {
             if (status == null) continue;
             if ("declined".equals(status) || "expired".equals(status)) continue;
 
-            if ("accepted".equals(status)) {
+            if ("accepted".equals(status) || "checkedin".equals(status)) {
                 filtered.add(d); // 双方都显示
             } else if ("pending".equals(status)) {
                 if (isMeInviter) {
@@ -161,7 +158,8 @@ public class DateScheduleListActivity extends AppCompatActivity {
 
         // 按 updatedAt 倒序
         Collections.sort(filtered, new Comparator<DocumentSnapshot>() {
-            @Override public int compare(DocumentSnapshot a, DocumentSnapshot b) {
+            @Override
+            public int compare(DocumentSnapshot a, DocumentSnapshot b) {
                 long ta = 0L, tb = 0L;
                 Object oa = a.get("updatedAt");
                 Object ob = b.get("updatedAt");
@@ -191,17 +189,21 @@ public class DateScheduleListActivity extends AppCompatActivity {
             notifyDataSetChanged();
         }
 
-        @NonNull @Override
+        @NonNull
+        @Override
         public VH onCreateViewHolder(@NonNull android.view.ViewGroup parent, int vt) {
-            return new VH(android.view.LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_date_row, parent, false));
+            return new VH(android.view.LayoutInflater.from(parent.getContext()).inflate(R.layout.item_date_row, parent, false));
         }
 
-        @Override public void onBindViewHolder(@NonNull VH h, int pos) {
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int pos) {
             h.bind(data.get(pos));
         }
 
-        @Override public int getItemCount() { return data.size(); }
+        @Override
+        public int getItemCount() {
+            return data.size();
+        }
     }
 
     static class VH extends RecyclerView.ViewHolder {
@@ -210,19 +212,40 @@ public class DateScheduleListActivity extends AppCompatActivity {
 
         VH(@NonNull View itemView) {
             super(itemView);
-            img     = itemView.findViewById(R.id.imgAvatar);
-            tvName  = itemView.findViewById(R.id.tvName);
-            tvTime  = itemView.findViewById(R.id.tvTime);
+            img = itemView.findViewById(R.id.imgAvatar);
+            tvName = itemView.findViewById(R.id.tvName);
+            tvTime = itemView.findViewById(R.id.tvTime);
             tvPlace = itemView.findViewById(R.id.tvPlace);
-            tvStatus= itemView.findViewById(R.id.tvStatusChip);
+            tvStatus = itemView.findViewById(R.id.tvStatusChip);
+        }
+
+        /**
+         * 只保留三种样式：pending/accepted，其他不会传到这里
+         */
+        private static void applyStatusChip(@NonNull TextView chip, String raw, @NonNull Context ctx) {
+            String s = safeLower(raw);
+            if ("checkedin".equals(s)) {                                         
+                chip.setText("Checked in");
+                chip.setBackgroundResource(R.drawable.bg_chip_checked_in);       
+                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.black));
+            } else if ("accepted".equals(s)) {
+                chip.setText("Accepted");
+                chip.setBackgroundResource(R.drawable.bg_chip_accepted);
+                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.white));
+            } else {
+                // 默认 pending
+                chip.setText("Pending");
+                chip.setBackgroundResource(R.drawable.bg_chip_pending);
+                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.black));
+            }
         }
 
         void bind(DocumentSnapshot d) {
             String inviterId = d.getString("inviterId");
             String inviteeId = d.getString("inviteeId");
-            String status    = safeLower(d.getString("status"));
-            String time      = d.getString("timeIso");
-            String place     = d.getString("location");
+            String status = safeLower(d.getString("status"));
+            String time = d.getString("timeIso");
+            String place = d.getString("location");
 
             tvTime.setText(time == null ? "-" : time);
             tvPlace.setText(place == null ? "-" : place);
@@ -238,61 +261,40 @@ public class DateScheduleListActivity extends AppCompatActivity {
                 return;
             }
 
-            itemView.setOnClickListener(v -> {
-                Intent i = new Intent(v.getContext(), QRCheckInActivity.class);
-                i.putExtra(QRCheckInActivity.EXTRA_INVITE_ID, d.getId());
-                // 直接从 TextView 取当前展示的名字，避免 otherNameHolder
-                i.putExtra(QRCheckInActivity.EXTRA_OTHER_NAME,
-                        tvName.getText() == null ? "Unknown" : tvName.getText().toString());
-                i.putExtra(QRCheckInActivity.EXTRA_TIME,  time  == null ? "" : time);
-                i.putExtra(QRCheckInActivity.EXTRA_PLACE, place == null ? "" : place);
-                v.getContext().startActivity(i);
-            });
+            boolean isCheckedIn = "checkedin".equals(safeLower(status));
 
-            FirebaseFirestore.getInstance().collection("users").document(otherId)
-                    .get()
-                    .addOnSuccessListener(u -> {
-                        String first = u.getString("firstName");
-                        String last  = u.getString("lastName");
-                        String full  = ((first != null ? first : "") + " " + (last != null ? last : "")).trim();
-                        tvName.setText(full.isEmpty() ? "Unknown" : full);
+            // Disable row if checked in
+            itemView.setEnabled(!isCheckedIn);                                        
+            itemView.setClickable(!isCheckedIn);                                      
+            itemView.setAlpha(isCheckedIn ? 0.55f : 1f);                              
 
-                        String b64 = u.getString("profilePictureBase64");
-                        if (b64 != null && !b64.trim().isEmpty()) {
-                            String url = b64.startsWith("http") ? b64 :
-                                    (b64.startsWith("data:image") ? b64 : "data:image/*;base64," + b64);
-                            Glide.with(img.getContext())
-                                    .load(url)
-                                    .placeholder(R.drawable.ic_avatar_placeholder)
-                                    .error(R.drawable.ic_avatar_placeholder)
-                                    .into(img);
-                        } else {
-                            img.setImageResource(R.drawable.ic_avatar_placeholder);
-                        }
-                    })
-                    .addOnFailureListener(err ->
-                            img.setImageResource(R.drawable.ic_avatar_placeholder));
-        }
-
-        /** 只保留三种样式：pending/accepted，其他不会传到这里 */
-        private static void applyStatusChip(@NonNull TextView chip,
-                                            String raw,
-                                            @NonNull Context ctx) {
-            String s = safeLower(raw);
-            if ("accepted".equals(s)) {
-                chip.setText("Accepted");
-                chip.setBackgroundResource(R.drawable.bg_chip_accepted);
-                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.white));
+            if (!isCheckedIn) {                                                       
+                itemView.setOnClickListener(v -> {
+                    Intent i = new Intent(v.getContext(), QRCheckInActivity.class);
+                    i.putExtra(QRCheckInActivity.EXTRA_INVITE_ID, d.getId());
+                    i.putExtra(QRCheckInActivity.EXTRA_OTHER_NAME, tvName.getText() == null ? "Unknown" : tvName.getText().toString());
+                    i.putExtra(QRCheckInActivity.EXTRA_TIME, time == null ? "" : time);
+                    i.putExtra(QRCheckInActivity.EXTRA_PLACE, place == null ? "" : place);
+                    v.getContext().startActivity(i);
+                });
             } else {
-                // 默认 pending
-                chip.setText("Pending");
-                chip.setBackgroundResource(R.drawable.bg_chip_pending);
-                chip.setTextColor(ContextCompat.getColor(ctx, android.R.color.black));
+                itemView.setOnClickListener(null);                                     
             }
-        }
-    }
 
-    private static String safeLower(String s) {
-        return s == null ? null : s.toLowerCase(Locale.ROOT);
+            FirebaseFirestore.getInstance().collection("users").document(otherId).get().addOnSuccessListener(u -> {
+                String first = u.getString("firstName");
+                String last = u.getString("lastName");
+                String full = ((first != null ? first : "") + " " + (last != null ? last : "")).trim();
+                tvName.setText(full.isEmpty() ? "Unknown" : full);
+
+                String b64 = u.getString("profilePictureBase64");
+                if (b64 != null && !b64.trim().isEmpty()) {
+                    String url = b64.startsWith("http") ? b64 : (b64.startsWith("data:image") ? b64 : "data:image/*;base64," + b64);
+                    Glide.with(img.getContext()).load(url).placeholder(R.drawable.ic_avatar_placeholder).error(R.drawable.ic_avatar_placeholder).into(img);
+                } else {
+                    img.setImageResource(R.drawable.ic_avatar_placeholder);
+                }
+            }).addOnFailureListener(err -> img.setImageResource(R.drawable.ic_avatar_placeholder));
+        }
     }
 }

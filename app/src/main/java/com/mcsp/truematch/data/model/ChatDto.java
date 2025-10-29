@@ -11,11 +11,13 @@ public class ChatDto {
     private String lastMessage;
     private Date lastTimestamp;
 
-    public ChatDto() {}
+    public ChatDto() {
+    }
 
     public String getChatId() {
         return chatId;
     }
+
     public void setChatId(String chatId) {
         this.chatId = chatId;
     }
@@ -23,6 +25,7 @@ public class ChatDto {
     public List<String> getParticipants() {
         return participants;
     }
+
     public void setParticipants(List<String> participants) {
         this.participants = participants;
     }
@@ -30,6 +33,7 @@ public class ChatDto {
     public String getOtherUserId() {
         return otherUserId;
     }
+
     public void setOtherUserId(String otherUserId) {
         this.otherUserId = otherUserId;
     }
@@ -37,6 +41,7 @@ public class ChatDto {
     public String getOtherUserName() {
         return otherUserName;
     }
+
     public void setOtherUserName(String otherUserName) {
         this.otherUserName = otherUserName;
     }
@@ -44,6 +49,7 @@ public class ChatDto {
     public String getLastMessage() {
         return lastMessage;
     }
+
     public void setLastMessage(String lastMessage) {
         this.lastMessage = lastMessage;
     }
@@ -51,6 +57,7 @@ public class ChatDto {
     public Date getLastTimestamp() {
         return lastTimestamp;
     }
+
     public void setLastTimestamp(Date lastTimestamp) {
         this.lastTimestamp = lastTimestamp;
     }

@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.os.Bundle;
 import android.util.Patterns;
@@ -143,72 +143,66 @@ public class ProfileEditEmailActivity extends AppCompatActivity {
         boolean isEmailChanged = !currentEmail.equals(newEmail);
 
         // First, reauthenticate the user (required for email/password changes)
-        authRepository.reauthenticateUser(currentEmail, currentPassword)
-                .addOnCompleteListener(reauthTask -> {
-                    if (reauthTask.isSuccessful()) {
-                        // Now proceed with updates
-                        if (isEmailChanged) {
-                            updateEmailAndPassword(newEmail, isPasswordChangeRequested, newPassword);
-                        } else if (isPasswordChangeRequested) {
-                            updatePasswordOnly(newPassword);
-                        } else {
-                            btnSave.setEnabled(true);
-                            Toast.makeText(this, "No changes to save", Toast.LENGTH_SHORT).show();
-                        }
-                    } else {
-                        btnSave.setEnabled(true);
-                        String errorMsg = reauthTask.getException() != null ?
-                                reauthTask.getException().getMessage() : "Authentication failed";
-                        Toast.makeText(this, "Current password is incorrect: " + errorMsg, Toast.LENGTH_LONG).show();
-                    }
-                });
+        authRepository.reauthenticateUser(currentEmail, currentPassword).addOnCompleteListener(reauthTask -> {
+            if (reauthTask.isSuccessful()) {
+                // Now proceed with updates
+                if (isEmailChanged) {
+                    updateEmailAndPassword(newEmail, isPasswordChangeRequested, newPassword);
+                } else if (isPasswordChangeRequested) {
+                    updatePasswordOnly(newPassword);
+                } else {
+                    btnSave.setEnabled(true);
+                    Toast.makeText(this, "No changes to save", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                btnSave.setEnabled(true);
+                String errorMsg = reauthTask.getException() != null ? reauthTask.getException().getMessage() : "Authentication failed";
+                Toast.makeText(this, "Current password is incorrect: " + errorMsg, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void updateEmailAndPassword(String newEmail, boolean updatePassword, String newPassword) {
         // Update email in Firebase Auth first
-        authRepository.updateEmail(newEmail)
-                .addOnCompleteListener(emailTask -> {
-                    if (emailTask.isSuccessful()) {
-                        // Update email in Firestore
-                        Map<String, Object> updates = new HashMap<>();
-                        updates.put("email", newEmail);
+        authRepository.updateEmail(newEmail).addOnCompleteListener(emailTask -> {
+            if (emailTask.isSuccessful()) {
+                // Update email in Firestore
+                Map<String, Object> updates = new HashMap<>();
+                updates.put("email", newEmail);
 
-                        userRepository.updateUser(userId, updates).addOnCompleteListener(firestoreTask -> {
-                            if (firestoreTask.isSuccessful()) {
-                                if (updatePassword) {
-                                    // Also update password
-                                    updatePasswordOnly(newPassword);
-                                } else {
-                                    btnSave.setEnabled(true);
-                                    Toast.makeText(this, "Email updated successfully", Toast.LENGTH_SHORT).show();
-                                    finish();
-                                }
-                            } else {
-                                btnSave.setEnabled(true);
-                                Toast.makeText(this, "Email updated in Firebase Auth but failed to update in database", Toast.LENGTH_SHORT).show();
-                            }
-                        });
+                userRepository.updateUser(userId, updates).addOnCompleteListener(firestoreTask -> {
+                    if (firestoreTask.isSuccessful()) {
+                        if (updatePassword) {
+                            // Also update password
+                            updatePasswordOnly(newPassword);
+                        } else {
+                            btnSave.setEnabled(true);
+                            Toast.makeText(this, "Email updated successfully", Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
                     } else {
                         btnSave.setEnabled(true);
-                        String errorMsg = emailTask.getException() != null ?
-                                emailTask.getException().getMessage() : "Unknown error";
-                        Toast.makeText(this, "Failed to update email: " + errorMsg, Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "Email updated in Firebase Auth but failed to update in database", Toast.LENGTH_SHORT).show();
                     }
                 });
+            } else {
+                btnSave.setEnabled(true);
+                String errorMsg = emailTask.getException() != null ? emailTask.getException().getMessage() : "Unknown error";
+                Toast.makeText(this, "Failed to update email: " + errorMsg, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void updatePasswordOnly(String newPassword) {
-        authRepository.updatePassword(newPassword)
-                .addOnCompleteListener(passwordTask -> {
-                    btnSave.setEnabled(true);
-                    if (passwordTask.isSuccessful()) {
-                        Toast.makeText(this, "Password updated successfully", Toast.LENGTH_SHORT).show();
-                        finish();
-                    } else {
-                        String errorMsg = passwordTask.getException() != null ?
-                                passwordTask.getException().getMessage() : "Unknown error";
-                        Toast.makeText(this, "Failed to update password: " + errorMsg, Toast.LENGTH_LONG).show();
-                    }
-                });
+        authRepository.updatePassword(newPassword).addOnCompleteListener(passwordTask -> {
+            btnSave.setEnabled(true);
+            if (passwordTask.isSuccessful()) {
+                Toast.makeText(this, "Password updated successfully", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                String errorMsg = passwordTask.getException() != null ? passwordTask.getException().getMessage() : "Unknown error";
+                Toast.makeText(this, "Failed to update password: " + errorMsg, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

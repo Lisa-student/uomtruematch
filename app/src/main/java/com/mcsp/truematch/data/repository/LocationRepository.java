@@ -1,8 +1,8 @@
 package com.mcsp.truematch.data.repository;
 
+import com.google.android.gms.tasks.Task;
 import com.mcsp.truematch.data.model.LocationDto;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
-import com.google.android.gms.tasks.Task;
 
 public class LocationRepository {
     private final FirestoreDataSource firestore;

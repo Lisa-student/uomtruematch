@@ -1,10 +1,9 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,31 +20,25 @@ import com.mcsp.truematch.data.repository.UserRepository;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ProfileEditGenderActivity extends AppCompatActivity {
+public class ProfileEditDescriptionActivity extends AppCompatActivity {
 
     private AuthRepository authRepository;
     private UserRepository userRepository;
-    private RadioGroup radioGroupGender;
-    private RadioButton radioMale;
-    private RadioButton radioFemale;
-    private RadioButton radioOther;
+    private EditText editDescription;
     private Button btnSave;
     private String userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_profile_edit_gender);
+        setContentView(R.layout.activity_profile_edit_description);
 
         authRepository = new AuthRepository(new FirebaseAuthDataSource());
         userRepository = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
 
         // UI Elements
         ImageButton btnBack = findViewById(R.id.btnBack);
-        radioGroupGender = findViewById(R.id.radioGroupGender);
-        radioMale = findViewById(R.id.radioMale);
-        radioFemale = findViewById(R.id.radioFemale);
-        radioOther = findViewById(R.id.radioOther);
+        editDescription = findViewById(R.id.editDescription);
         btnSave = findViewById(R.id.btnSave);
 
         // Back button
@@ -62,7 +55,7 @@ public class ProfileEditGenderActivity extends AppCompatActivity {
         }
 
         // Save button
-        btnSave.setOnClickListener(v -> saveGenderChanges());
+        btnSave.setOnClickListener(v -> saveDescriptionChanges());
     }
 
     private void loadUserData() {
@@ -70,19 +63,10 @@ public class ProfileEditGenderActivity extends AppCompatActivity {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserDto user = task.getResult();
 
-                if (user.getGender() != null) {
-                    String gender = user.getGender().toLowerCase();
-                    switch (gender) {
-                        case "male":
-                            radioMale.setChecked(true);
-                            break;
-                        case "female":
-                            radioFemale.setChecked(true);
-                            break;
-                        case "other":
-                            radioOther.setChecked(true);
-                            break;
-                    }
+                if (user.getBiography() != null && !user.getBiography().isEmpty()) {
+                    editDescription.setText(user.getBiography());
+                    // Move cursor to end of text
+                    editDescription.setSelection(user.getBiography().length());
                 }
             } else {
                 Toast.makeText(this, "Failed to load user data", Toast.LENGTH_SHORT).show();
@@ -90,37 +74,30 @@ public class ProfileEditGenderActivity extends AppCompatActivity {
         });
     }
 
-    private void saveGenderChanges() {
-        int selectedId = radioGroupGender.getCheckedRadioButtonId();
+    private void saveDescriptionChanges() {
+        String description = editDescription.getText().toString().trim();
 
-        if (selectedId == -1) {
-            Toast.makeText(this, "Please select a gender", Toast.LENGTH_SHORT).show();
+        // Description can be empty, so no validation needed
+        // But you could add a character limit if needed
+        if (description.length() > 500) {
+            Toast.makeText(this, "Description must be less than 500 characters", Toast.LENGTH_SHORT).show();
             return;
-        }
-
-        String gender = "";
-        if (selectedId == R.id.radioMale) {
-            gender = "Male";
-        } else if (selectedId == R.id.radioFemale) {
-            gender = "Female";
-        } else if (selectedId == R.id.radioOther) {
-            gender = "Other";
         }
 
         // Disable button to prevent double clicks
         btnSave.setEnabled(false);
 
         Map<String, Object> updates = new HashMap<>();
-        updates.put("gender", gender);
+        updates.put("biography", description);
 
         userRepository.updateUser(userId, updates).addOnCompleteListener(task -> {
             btnSave.setEnabled(true);
 
             if (task.isSuccessful()) {
-                Toast.makeText(this, "Gender updated successfully", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Description updated successfully", Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Failed to update gender", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Failed to update description", Toast.LENGTH_SHORT).show();
             }
         });
     }

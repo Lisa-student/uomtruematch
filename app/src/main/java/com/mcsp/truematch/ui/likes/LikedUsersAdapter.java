@@ -20,18 +20,6 @@ import de.hdodenhof.circleimageview.CircleImageView;
 
 class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
 
-    /** 列表元素（包含是否互相喜欢） */
-    static class Item {
-        final UserDto user;
-        final boolean mutual;
-        Item(UserDto u, boolean m) { user = u; mutual = m; }
-    }
-
-    /** 行点击（进入详情） */
-    interface OnItemClick { void onClick(Item item); }
-    /** 删除按钮点击：仅传 userId，避免 position 失效 */
-    interface OnDeleteClick { void onDelete(String userId); }
-
     private final List<Item> data = new ArrayList<>();
     private final OnItemClick click;
     private final OnDeleteClick deleteClick;
@@ -39,6 +27,11 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
     LikedUsersAdapter(OnItemClick c, OnDeleteClick d) {
         this.click = c;
         this.deleteClick = d;
+    }
+
+    private static int dp(View v, int d) {
+        float den = v.getResources().getDisplayMetrics().density;
+        return (int) (d * den + 0.5f);
     }
 
     void submit(List<Item> items) {
@@ -52,7 +45,9 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
         return data.get(pos);
     }
 
-    /** 更稳：通过 userId 删除 */
+    /**
+     * 更稳：通过 userId 删除
+     */
     boolean removeByUserId(String uid) {
         int idx = indexOfUser(uid);
         if (idx == -1) return false;
@@ -68,7 +63,9 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
         return -1;
     }
 
-    /** 仍保留按位置删，但补充 range 通知，避免 position 错乱 */
+    /**
+     * 仍保留按位置删，但补充 range 通知，避免 position 错乱
+     */
     boolean removeAt(int pos) {
         if (pos < 0 || pos >= data.size()) return false;
         data.remove(pos);
@@ -78,13 +75,14 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
     }
 
     @NonNull
-    @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_like_row, parent, false);
+    @Override
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_like_row, parent, false);
         return new VH(v);
     }
 
-    @Override public void onBindViewHolder(@NonNull VH h, int position) {
+    @Override
+    public void onBindViewHolder(@NonNull VH h, int position) {
         Item item = data.get(position);
         UserDto u = item.user;
 
@@ -99,11 +97,7 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
         // 头像（Base64）
         if (!TextUtils.isEmpty(u.getProfilePictureBase64())) {
             String uri = "data:image/jpeg;base64," + u.getProfilePictureBase64();
-            Glide.with(h.avatar.getContext())
-                    .load(uri)
-                    .placeholder(R.drawable.ic_profile_placeholder)
-                    .error(R.drawable.ic_profile_placeholder)
-                    .into(h.avatar);
+            Glide.with(h.avatar.getContext()).load(uri).placeholder(R.drawable.ic_profile_placeholder).error(R.drawable.ic_profile_placeholder).into(h.avatar);
         } else {
             h.avatar.setImageResource(R.drawable.ic_profile_placeholder);
         }
@@ -120,7 +114,9 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
         h.contentForeground.setTranslationX(0f);
 
         // 点击进入详情
-        h.itemView.setOnClickListener(v -> { if (click != null) click.onClick(item); });
+        h.itemView.setOnClickListener(v -> {
+            if (click != null) click.onClick(item);
+        });
 
         // 点击红色删除按钮
         h.btnDelete.setOnClickListener(v -> {
@@ -134,24 +130,50 @@ class LikedUsersAdapter extends RecyclerView.Adapter<LikedUsersAdapter.VH> {
         });
     }
 
-    @Override public int getItemCount() { return data.size(); }
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
+
+    /**
+     * 行点击（进入详情）
+     */
+    interface OnItemClick {
+        void onClick(Item item);
+    }
+
+    /**
+     * 删除按钮点击：仅传 userId，避免 position 失效
+     */
+    interface OnDeleteClick {
+        void onDelete(String userId);
+    }
+
+    /**
+     * 列表元素（包含是否互相喜欢）
+     */
+    static class Item {
+        final UserDto user;
+        final boolean mutual;
+
+        Item(UserDto u, boolean m) {
+            user = u;
+            mutual = m;
+        }
+    }
 
     static class VH extends RecyclerView.ViewHolder {
         View contentForeground, btnDelete;
         CircleImageView avatar;
         TextView tvName, tvSub;
+
         VH(@NonNull View itemView) {
             super(itemView);
             contentForeground = itemView.findViewById(R.id.contentForeground);
             btnDelete = itemView.findViewById(R.id.btnDelete);
             avatar = itemView.findViewById(R.id.ivAvatar);
             tvName = itemView.findViewById(R.id.tvName);
-            tvSub  = itemView.findViewById(R.id.tvSub);
+            tvSub = itemView.findViewById(R.id.tvSub);
         }
-    }
-
-    private static int dp(View v, int d) {
-        float den = v.getResources().getDisplayMetrics().density;
-        return (int) (d * den + 0.5f);
     }
 }

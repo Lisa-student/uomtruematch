@@ -3,7 +3,6 @@ package com.mcsp.truematch.ui.discovery;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -11,9 +10,9 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -37,10 +36,10 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.data.repository.UserRepository;
-import com.mcsp.truematch.ui.ProfileActivity;
 import com.mcsp.truematch.ui.chats.ChatListActivity;
 import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.likes.LikeListActivity;
+import com.mcsp.truematch.ui.profile.ProfileActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -57,28 +56,31 @@ public class DiscoveryActivity extends AppCompatActivity {
     private static final String TAG = "DiscoveryActivity";
     private static final String PREFS_NAME = "DiscoveryPrefs";
     private static final String KEY_FILTER_OPTION = "filterOption";
-
+    private final List<UserDto> userList = new ArrayList<>();
     private CircleImageView profileImage;
     private TextView textName;
     private TextView textDescription;
     private RecyclerView tagsRecyclerView;
     private ImageButton btnPrevious, btnNext;
-
     private MaterialButton btnFilter;
     private FloatingActionButton fabLike;
     private BottomNavigationView bottomNavigation;
-
     // Scores UI
     private View scoresContainer;
     private TextView scoresContainerTitle;
-    private ProgressBar progressAppUsage, progressDataActivity,
-            progressDistanceWalk, progressMobility, progressSleep, progressSocialMedia;
-
+    private ProgressBar progressAppUsage, progressDataActivity, progressDistanceWalk, progressMobility, progressSleep, progressSocialMedia;
     private UserRepository userRepository;
     private FirebaseAuth auth;
-    private final List<UserDto> userList = new ArrayList<>();
     private int currentUserIndex = 0;
     private TagsAdapter tagsAdapter;
+
+    private static float safe01f(Number n) {
+        if (n == null) return 0f;
+        double v = n.doubleValue();
+        if (v < 0) v = 0;
+        if (v > 1) v = 1;
+        return (float) v;
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -120,8 +122,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         progressSocialMedia = findViewById(R.id.progressSocialMedia);
 
         tagsAdapter = new TagsAdapter();
-        tagsRecyclerView.setLayoutManager(
-                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        tagsRecyclerView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         tagsRecyclerView.setAdapter(tagsAdapter);
     }
 
@@ -137,7 +138,7 @@ public class DiscoveryActivity extends AppCompatActivity {
             int id = item.getItemId();
             if (id == R.id.nav_dates) {
                 startActivity(new Intent(this, DateScheduleListActivity.class));
-                overridePendingTransition(0,0);
+                overridePendingTransition(0, 0);
                 return true;
             } else if (id == R.id.nav_likes) {
                 startActivity(new Intent(this, LikeListActivity.class));
@@ -176,8 +177,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         profileImage.setOnClickListener(v -> {
             if (!userList.isEmpty() && currentUserIndex < userList.size()) {
                 UserDto currentUser = userList.get(currentUserIndex);
-                startActivity(new Intent(this, UserDetailsActivity.class)
-                        .putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUserID()));
+                startActivity(new Intent(this, UserDetailsActivity.class).putExtra(UserDetailsActivity.EXTRA_USER_ID, currentUser.getUserID()));
             }
         });
 
@@ -194,30 +194,21 @@ public class DiscoveryActivity extends AppCompatActivity {
         int savedOption = getSavedFilterOption();
         final int[] selectedOption = {savedOption}; // default: Random
 
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Order by MatchingScore")
-                .setSingleChoiceItems(options, savedOption, (dialog, which) -> {
-                    selectedOption[0] = which;
-                })
-                .setPositiveButton("OK", (dialog, which) -> {
-                    saveFilterOption(selectedOption[0]);
-                    applyFilter(selectedOption[0]);
-                    dialog.dismiss();
-                })
-                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-                .show();
+        new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Order by MatchingScore").setSingleChoiceItems(options, savedOption, (dialog, which) -> {
+            selectedOption[0] = which;
+        }).setPositiveButton("OK", (dialog, which) -> {
+            saveFilterOption(selectedOption[0]);
+            applyFilter(selectedOption[0]);
+            dialog.dismiss();
+        }).setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss()).show();
     }
 
     private void saveFilterOption(int option) {
-        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putInt(KEY_FILTER_OPTION, option)
-                .apply();
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putInt(KEY_FILTER_OPTION, option).apply();
     }
 
     private int getSavedFilterOption() {
-        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .getInt(KEY_FILTER_OPTION, 0); // default = Random
+        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_FILTER_OPTION, 0); // default = Random
     }
 
     private void applyFilter(int filterOption) {
@@ -250,9 +241,6 @@ public class DiscoveryActivity extends AppCompatActivity {
         displayCurrentUser();
     }
 
-
-
-
     private void loadUsers() {
         FirebaseUser me = auth.getCurrentUser();
         if (me == null) {
@@ -264,8 +252,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         userRepository.getUser(SessionManager.getLoggedInUser().getUid()).addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserDto user = task.getResult();
-                Log.d("User Individual Scores - App usage",
-                        user.getNormalizedScores() != null ? String.valueOf(user.getNormalizedScores().getMobility()) : "Value is null");
+                Log.d("User Individual Scores - App usage", user.getNormalizedScores() != null ? String.valueOf(user.getNormalizedScores().getMobility()) : "Value is null");
 
                 user.getMatchingScores("Yim2UUgMhPV2cIEfa6sgdNaCFhp1").addOnCompleteListener(scoreTask -> {
                     if (scoreTask.isSuccessful() && scoreTask.getResult() != null) {
@@ -278,62 +265,55 @@ public class DiscoveryActivity extends AppCompatActivity {
 
         String myUid = me.getUid();
 
-        FirebaseFirestore.getInstance().collection("users")
-                .get()
-                .addOnSuccessListener(snaps -> {
-                    userList.clear();
+        FirebaseFirestore.getInstance().collection("users").get().addOnSuccessListener(snaps -> {
+            userList.clear();
 
-                    for (QueryDocumentSnapshot doc : snaps) {
-                        String uid = doc.getId();
-                        if (TextUtils.equals(uid, myUid)) continue;
+            for (QueryDocumentSnapshot doc : snaps) {
+                String uid = doc.getId();
+                if (TextUtils.equals(uid, myUid)) continue;
 
-                        UserDto user = doc.toObject(UserDto.class);
-                        if (user == null) user = new UserDto();
-                        user.setUserID(uid);
+                UserDto user = doc.toObject(UserDto.class);
+                if (user == null) user = new UserDto();
+                user.setUserID(uid);
 
-                        userList.add(user);
-                    }
+                userList.add(user);
+            }
 
-                    Collections.shuffle(userList);
+            Collections.shuffle(userList);
 
-                    Log.d(TAG, "Loaded users (excl. me): " + userList.size());
-                    if (!userList.isEmpty()) {
-                        fetchAllMatchingScores(myUid);
-                    } else {
-                        Toast.makeText(this, "No users found", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "Error loading users", e);
-                    Toast.makeText(this, "Error loading users: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
+            Log.d(TAG, "Loaded users (excl. me): " + userList.size());
+            if (!userList.isEmpty()) {
+                fetchAllMatchingScores(myUid);
+            } else {
+                Toast.makeText(this, "No users found", Toast.LENGTH_SHORT).show();
+            }
+        }).addOnFailureListener(e -> {
+            Log.e(TAG, "Error loading users", e);
+            Toast.makeText(this, "Error loading users: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        });
     }
-
-
 
     private void fetchAllMatchingScores(String myUid) {
         for (UserDto other : userList) {
-            other.getMatchingScores(myUid)
-                    .addOnSuccessListener(map -> {
-                        if (map != null) {
-                            Object raw = map.get("Total score"); // or "score", depending on your schema
-                            if (raw instanceof Number) {
-                                other.setMatchingScore(((Number) raw).doubleValue());
-                            } else {
-                                try {
-                                    other.setMatchingScore(Double.parseDouble(String.valueOf(raw)));
-                                } catch (Exception e) {
-                                    other.setMatchingScore(0.0);
-                                }
-                            }
-                        } else {
+            other.getMatchingScores(myUid).addOnSuccessListener(map -> {
+                if (map != null) {
+                    Object raw = map.get("Total score"); // or "score", depending on your schema
+                    if (raw instanceof Number) {
+                        other.setMatchingScore(((Number) raw).doubleValue());
+                    } else {
+                        try {
+                            other.setMatchingScore(Double.parseDouble(String.valueOf(raw)));
+                        } catch (Exception e) {
                             other.setMatchingScore(0.0);
                         }
-                    })
-                    .addOnFailureListener(e -> {
-                        Log.e(TAG, "Failed to fetch match score for " + other.getUserID(), e);
-                        other.setMatchingScore(0.0);
-                    });
+                    }
+                } else {
+                    other.setMatchingScore(0.0);
+                }
+            }).addOnFailureListener(e -> {
+                Log.e(TAG, "Failed to fetch match score for " + other.getUserID(), e);
+                other.setMatchingScore(0.0);
+            });
         }
 
         // Show the first user while scores load
@@ -342,7 +322,6 @@ public class DiscoveryActivity extends AppCompatActivity {
             displayCurrentUser();
         }
     }
-
 
     private void displayCurrentUser() {
         if (userList.isEmpty() || currentUserIndex >= userList.size()) return;
@@ -373,11 +352,7 @@ public class DiscoveryActivity extends AppCompatActivity {
 
         if (!TextUtils.isEmpty(user.getProfilePictureBase64())) {
             String base64DataUri = "data:image/jpeg;base64," + user.getProfilePictureBase64();
-            Glide.with(this)
-                    .load(base64DataUri)
-                    .placeholder(R.drawable.ic_profile_placeholder)
-                    .error(R.drawable.ic_profile_placeholder)
-                    .into(profileImage);
+            Glide.with(this).load(base64DataUri).placeholder(R.drawable.ic_profile_placeholder).error(R.drawable.ic_profile_placeholder).into(profileImage);
         } else {
             profileImage.setImageResource(R.drawable.ic_profile_placeholder);
         }
@@ -408,12 +383,12 @@ public class DiscoveryActivity extends AppCompatActivity {
         scoresContainerTitle.setText(userList.get(currentUserIndex).getFirstName() + "'s Activity Scores");
 
         // 注意：NormalizedScores 里 dateActivity 字段名就是 DateActivity
-        setBarMaybeNA(progressAppUsage,     scores.getAppUsage());
+        setBarMaybeNA(progressAppUsage, scores.getAppUsage());
         setBarMaybeNA(progressDataActivity, scores.getDateActivity());
         setBarMaybeNA(progressDistanceWalk, scores.getDistanceWalked());
-        setBarMaybeNA(progressMobility,     scores.getMobility());
-        setBarMaybeNA(progressSleep,        scores.getSleep());
-        setBarMaybeNA(progressSocialMedia,  scores.getSocialMediaUsage());
+        setBarMaybeNA(progressMobility, scores.getMobility());
+        setBarMaybeNA(progressSleep, scores.getSleep());
+        setBarMaybeNA(progressSocialMedia, scores.getSocialMediaUsage());
     }
 
     private Date getBirthDate(Object raw) {
@@ -433,7 +408,8 @@ public class DiscoveryActivity extends AppCompatActivity {
 
     private void likeCurrentUser() {
         FirebaseUser currentUser = auth.getCurrentUser();
-        if (currentUser == null || userList.isEmpty() || currentUserIndex >= userList.size()) return;
+        if (currentUser == null || userList.isEmpty() || currentUserIndex >= userList.size())
+            return;
 
         UserDto likedUser = userList.get(currentUserIndex);
         String currentUserId = currentUser.getUid();
@@ -444,33 +420,25 @@ public class DiscoveryActivity extends AppCompatActivity {
         likeData.put("likedUserId", likedUserId);
         likeData.put("timestamp", new Date());
 
-        FirebaseFirestore.getInstance().collection("likes")
-                .add(likeData)
-                .addOnSuccessListener(doc -> {
-                    Toast.makeText(this, "Liked " + likedUser.getFirstName() + " ❤️", Toast.LENGTH_SHORT).show();
-                    checkForMatch(currentUserId, likedUserId);
-                    if (currentUserIndex < userList.size() - 1) {
-                        currentUserIndex++;
-                        displayCurrentUser();
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "Error saving like", e);
-                    Toast.makeText(this, "Error saving like", Toast.LENGTH_SHORT).show();
-                });
+        FirebaseFirestore.getInstance().collection("likes").add(likeData).addOnSuccessListener(doc -> {
+            Toast.makeText(this, "Liked " + likedUser.getFirstName() + " ❤️", Toast.LENGTH_SHORT).show();
+            checkForMatch(currentUserId, likedUserId);
+            if (currentUserIndex < userList.size() - 1) {
+                currentUserIndex++;
+                displayCurrentUser();
+            }
+        }).addOnFailureListener(e -> {
+            Log.e(TAG, "Error saving like", e);
+            Toast.makeText(this, "Error saving like", Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void checkForMatch(String userId1, String userId2) {
-        FirebaseFirestore.getInstance().collection("likes")
-                .whereEqualTo("likerId", userId2)
-                .whereEqualTo("likedUserId", userId1)
-                .get()
-                .addOnSuccessListener(snaps -> {
-                    if (!snaps.isEmpty()) {
-                        createMatch(userId1, userId2);
-                    }
-                })
-                .addOnFailureListener(e -> Log.e(TAG, "Error checking for match", e));
+        FirebaseFirestore.getInstance().collection("likes").whereEqualTo("likerId", userId2).whereEqualTo("likedUserId", userId1).get().addOnSuccessListener(snaps -> {
+            if (!snaps.isEmpty()) {
+                createMatch(userId1, userId2);
+            }
+        }).addOnFailureListener(e -> Log.e(TAG, "Error checking for match", e));
     }
 
     private void createMatch(String userId1, String userId2) {
@@ -482,13 +450,12 @@ public class DiscoveryActivity extends AppCompatActivity {
         matchData.put("timestamp", new Date());
         matchData.put("isActive", true);
 
-        FirebaseFirestore.getInstance().collection("matches")
-                .add(matchData)
-                .addOnSuccessListener(doc -> {
-                    Toast.makeText(this, "🎉 It's a Match! You can now chat!", Toast.LENGTH_LONG).show();
-                })
-                .addOnFailureListener(e -> Log.e(TAG, "Error creating match", e));
+        FirebaseFirestore.getInstance().collection("matches").add(matchData).addOnSuccessListener(doc -> {
+            Toast.makeText(this, "🎉 It's a Match! You can now chat!", Toast.LENGTH_LONG).show();
+        }).addOnFailureListener(e -> Log.e(TAG, "Error creating match", e));
     }
+
+    // ====================== 以下为“无数据占位（斜杠条纹）”辅助：不改变原功能与注释 ======================
 
     @Override
     protected void onResume() {
@@ -498,9 +465,9 @@ public class DiscoveryActivity extends AppCompatActivity {
         }
     }
 
-    // ====================== 以下为“无数据占位（斜杠条纹）”辅助：不改变原功能与注释 ======================
-
-    /** 字段存在（包括值=0）则正常显示；为 null 时显示斜杠条纹 N/A 占位 */
+    /**
+     * 字段存在（包括值=0）则正常显示；为 null 时显示斜杠条纹 N/A 占位
+     */
     private void setBarMaybeNA(ProgressBar pb, @Nullable Number val) {
         if (val == null) {
             applyNA(pb);
@@ -511,7 +478,9 @@ public class DiscoveryActivity extends AppCompatActivity {
         }
     }
 
-    /** 字段缺失/为 null 时，显示“无数据”占位（斜杠条纹 + 前景半透明） */
+    /**
+     * 字段缺失/为 null 时，显示“无数据”占位（斜杠条纹 + 前景半透明）
+     */
     private void applyNA(ProgressBar pb) {
         // 备份原样式（放在 tag 中），防止重复覆盖
         Object tag = pb.getTag();
@@ -524,8 +493,7 @@ public class DiscoveryActivity extends AppCompatActivity {
         }
 
         // 斜杠条纹背景（无红框），更易与“正常的 0%”区分
-        Drawable stripeBackground = makeDiagonalStripeDrawable(
-                Color.parseColor("#E6E6E6"),   // 条纹颜色（浅灰）
+        Drawable stripeBackground = makeDiagonalStripeDrawable(Color.parseColor("#E6E6E6"),   // 条纹颜色（浅灰）
                 Color.parseColor("#F7F7F7"),   // 底色（更浅的灰）
                 4,                              // 条纹宽度（dp）
                 45f,                            // 斜杠角度
@@ -547,7 +515,9 @@ public class DiscoveryActivity extends AppCompatActivity {
         pb.invalidate();
     }
 
-    /** 字段存在（包括值=0）时，还原到正常样式 */
+    /**
+     * 字段存在（包括值=0）时，还原到正常样式
+     */
     private void clearNA(ProgressBar pb) {
         Object tag = pb.getTag();
         if (tag instanceof OrigStyle) {
@@ -567,8 +537,7 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     // 生成“斜杠条纹”圆角背景：可平铺的 pattern
-    private Drawable makeDiagonalStripeDrawable(int stripeColor, int bgColor,
-                                                int stripeWidthDp, float angleDeg, int cornerRadiusDp) {
+    private Drawable makeDiagonalStripeDrawable(int stripeColor, int bgColor, int stripeWidthDp, float angleDeg, int cornerRadiusDp) {
         final int tile = dp(20); // 基本瓷砖尺寸
         final int stripeW = dp(stripeWidthDp);
         android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(tile, tile, android.graphics.Bitmap.Config.ARGB_8888);
@@ -592,16 +561,18 @@ public class DiscoveryActivity extends AppCompatActivity {
         canvas.restore();
 
         // 用 BitmapShader 平铺
-        android.graphics.BitmapShader shader = new android.graphics.BitmapShader(
-                bmp, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+        android.graphics.BitmapShader shader = new android.graphics.BitmapShader(bmp, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
 
         float r = dp(cornerRadiusDp);
         float[] radii = new float[]{r, r, r, r, r, r, r, r};
-        android.graphics.drawable.ShapeDrawable sd =
-                new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.RoundRectShape(radii, null, null));
+        android.graphics.drawable.ShapeDrawable sd = new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.RoundRectShape(radii, null, null));
         sd.getPaint().setShader(shader);
 
         return sd;
+    }
+
+    private int dp(int dp) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
     }
 
     // 记录进度条原始样式
@@ -610,20 +581,6 @@ public class DiscoveryActivity extends AppCompatActivity {
         Drawable progressDrawable;
         int alpha = 255;
     }
-
-    private static float safe01f(Number n) {
-        if (n == null) return 0f;
-        double v = n.doubleValue();
-        if (v < 0) v = 0;
-        if (v > 1) v = 1;
-        return (float) v;
-    }
-
-    private int dp(int dp){
-        return (int) TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
-    }
-
 
 
 }

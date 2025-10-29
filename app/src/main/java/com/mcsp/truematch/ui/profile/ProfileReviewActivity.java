@@ -1,11 +1,10 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.util.Base64;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -22,7 +21,6 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.UserRepository;
-import com.mcsp.truematch.ui.auth.LoginActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Locale;
@@ -32,7 +30,6 @@ import androidx.activity.OnBackPressedCallback;
 
 public class ProfileReviewActivity extends AppCompatActivity {
 
-    public static final String EXTRA_USER_ID = "extra_user_id";
     private AuthRepository authRepository;
     private UserRepository userRepository;
     private TextView textName;
@@ -143,7 +140,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
                     UserDto user = task.getResult();
 
                     // Update profile info
-                    String fullName = "";
+                    String fullName;
                     if (user.getFirstName() != null && user.getLastName() != null) {
                         fullName = user.getFirstName() + " " + user.getLastName();
                     } else if (user.getFirstName() != null) {
@@ -209,27 +206,3 @@ public class ProfileReviewActivity extends AppCompatActivity {
     }
 
 }
-// sample user
-//Luke Harris (male)
-//Email: luke@mail.com
-//PW: luke1234
-
-//Mia Patel (female)
-//Email: mia@mail.com
-//PW: mia12345
-
-//Jack Nguyen (male)
-//Email: jack@mail.com
-//PW: jack1234
-
-//Chloe Martin (female)
-//Email: chloe@mail.com
-//PW: chloe123
-
-//Ethan Walker (male)
-//Email: ethan@mail.com
-//PW: ethan123
-
-//Olivia Papadopoulos (female)
-//Email: olivia@mail.com
-//PW: olivia12

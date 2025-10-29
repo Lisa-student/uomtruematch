@@ -20,13 +20,8 @@ import java.util.Locale;
 
 public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHolder> {
 
-    public interface OnChatClickListener {
-        void onChatClick(ChatThread thread);
-    }
-
-    private List<ChatThread> threads;
     private final OnChatClickListener listener;
-
+    private List<ChatThread> threads;
     public ChatListAdapter(List<ChatThread> threads, OnChatClickListener listener) {
         this.threads = threads;
         this.listener = listener;
@@ -40,8 +35,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_chat_thread, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat_thread, parent, false);
         return new ViewHolder(view);
     }
 
@@ -56,6 +50,10 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
         return threads != null ? threads.size() : 0;
     }
 
+    public interface OnChatClickListener {
+        void onChatClick(ChatThread thread);
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvName, tvLastMessage, tvTime;
 
@@ -67,15 +65,12 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ViewHo
         }
 
         void bind(ChatThread thread, OnChatClickListener listener) {
-            tvName.setText(thread.getReceiverUserName() != null
-                    ? thread.getReceiverUserName()
-                    : "Unknown User");
+            tvName.setText(thread.getReceiverUserName() != null ? thread.getReceiverUserName() : "Unknown User");
 
             tvLastMessage.setText(thread.getLastMessage());
 
             if (thread.getLastTimestamp() != null) {
-                String time = new SimpleDateFormat("HH:mm", Locale.getDefault())
-                        .format(thread.getLastTimestamp().toDate());
+                String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(thread.getLastTimestamp().toDate());
                 tvTime.setText(time);
             } else {
                 tvTime.setText("");

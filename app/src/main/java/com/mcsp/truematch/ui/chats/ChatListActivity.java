@@ -20,9 +20,10 @@ import com.mcsp.truematch.R;
 import com.mcsp.truematch.data.model.UserDto;
 import com.mcsp.truematch.data.repository.ChatRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
-import com.mcsp.truematch.ui.ProfileActivity;
+import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 import com.mcsp.truematch.ui.likes.LikeListActivity;
+import com.mcsp.truematch.ui.profile.ProfileActivity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,7 +31,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.mcsp.truematch.ui.dates.DateScheduleListActivity;
 
 public class ChatListActivity extends AppCompatActivity {
 
@@ -57,8 +57,7 @@ public class ChatListActivity extends AppCompatActivity {
 
         // 顶部 Like 横向列表
         rvLikeList = findViewById(R.id.rvLikeList);
-        rvLikeList.setLayoutManager(
-                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        rvLikeList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
 
         // ✅ 点击头像：若已存在聊天线程则直进；否则先创建再进
         likeAdapter = new LikeListAdapter(user -> openOrCreateThreadAndChat(user.getUserID()));
@@ -99,24 +98,19 @@ public class ChatListActivity extends AppCompatActivity {
         String myUid = me.getUid();
         String chatId = new ChatRepository().getChatId(myUid, otherUid);
 
-        db.collection("chats").document(chatId).get()
-                .addOnSuccessListener(snap -> {
-                    if (!snap.exists()) {
-                        Map<String, Object> thread = new HashMap<>();
-                        thread.put("participants", Arrays.asList(myUid, otherUid));
-                        thread.put("lastMessage", "");
-                        thread.put("lastTimestamp", Timestamp.now());
-                        thread.put("unreadBy", otherUid);
-                        db.collection("chats").document(chatId).set(thread) // ← 关键：document(chatId).set(...)
-                                .addOnSuccessListener(v -> goChat(otherUid))
-                                .addOnFailureListener(e ->
-                                        Toast.makeText(this, "Create chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-                    } else {
-                        goChat(otherUid);
-                    }
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Open chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+        db.collection("chats").document(chatId).get().addOnSuccessListener(snap -> {
+            if (!snap.exists()) {
+                Map<String, Object> thread = new HashMap<>();
+                thread.put("participants", Arrays.asList(myUid, otherUid));
+                thread.put("lastMessage", "");
+                thread.put("lastTimestamp", Timestamp.now());
+                thread.put("unreadBy", otherUid);
+                db.collection("chats").document(chatId).set(thread) // ← 关键：document(chatId).set(...)
+                        .addOnSuccessListener(v -> goChat(otherUid)).addOnFailureListener(e -> Toast.makeText(this, "Create chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            } else {
+                goChat(otherUid);
+            }
+        }).addOnFailureListener(e -> Toast.makeText(this, "Open chat failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 
     private void goChat(String otherUid) {
@@ -138,35 +132,30 @@ public class ChatListActivity extends AppCompatActivity {
             likeReg = null;
         }
 
-        likeReg = db.collection("likes")
-                .whereEqualTo("likerId", me.getUid())
-                .addSnapshotListener((snap, e) -> {
-                    if (e != null || snap == null) return;
+        likeReg = db.collection("likes").whereEqualTo("likerId", me.getUid()).addSnapshotListener((snap, e) -> {
+            if (e != null || snap == null) return;
 
-                    List<String> likedIds = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        String id = d.getString("likedUserId");
-                        if (id != null && !likedIds.contains(id)) likedIds.add(id);
-                    }
+            List<String> likedIds = new ArrayList<>();
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                String id = d.getString("likedUserId");
+                if (id != null && !likedIds.contains(id)) likedIds.add(id);
+            }
 
-                    if (likedIds.isEmpty()) {
-                        likeAdapter.submit(Collections.emptyList());
-                        return;
-                    }
+            if (likedIds.isEmpty()) {
+                likeAdapter.submit(Collections.emptyList());
+                return;
+            }
 
-                    List<String> batch = likedIds.size() > 10 ? likedIds.subList(0, 10) : likedIds;
-                    db.collection("users")
-                            .whereIn("userID", batch)
-                            .get()
-                            .addOnSuccessListener(q -> {
-                                List<UserDto> users = new ArrayList<>();
-                                for (DocumentSnapshot u : q) {
-                                    UserDto dto = u.toObject(UserDto.class);
-                                    if (dto != null) users.add(dto);
-                                }
-                                likeAdapter.submit(users);
-                            });
-                });
+            List<String> batch = likedIds.size() > 10 ? likedIds.subList(0, 10) : likedIds;
+            db.collection("users").whereIn("userID", batch).get().addOnSuccessListener(q -> {
+                List<UserDto> users = new ArrayList<>();
+                for (DocumentSnapshot u : q) {
+                    UserDto dto = u.toObject(UserDto.class);
+                    if (dto != null) users.add(dto);
+                }
+                likeAdapter.submit(users);
+            });
+        });
     }
 
     private void attachBottomNavIfAny() {
@@ -193,9 +182,9 @@ public class ChatListActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
                 return true;
 
-            } else if (id == R.id.nav_dates ) {
+            } else if (id == R.id.nav_dates) {
                 startActivity(new Intent(this, DateScheduleListActivity.class));
-                overridePendingTransition(0,0);
+                overridePendingTransition(0, 0);
                 return true;
             }
             return false;

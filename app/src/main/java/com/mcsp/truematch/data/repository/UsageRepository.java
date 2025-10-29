@@ -15,7 +15,6 @@ public class UsageRepository {
         return firestore.saveDailyAppUsage(userId, totalMs, timestampMs);
     }
 
-    // UsageRepository.java
     public Task<Long> getDailyUsageTotal(String userId, long timestampMs) {
         return firestore.getDailyAppUsageTotal(userId, timestampMs);
     }

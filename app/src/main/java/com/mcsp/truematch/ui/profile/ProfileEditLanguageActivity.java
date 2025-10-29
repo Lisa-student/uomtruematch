@@ -1,4 +1,4 @@
-package com.mcsp.truematch.ui;
+package com.mcsp.truematch.ui.profile;
 
 import android.os.Bundle;
 import android.widget.Button;
@@ -19,6 +19,7 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseStorageDataSource;
 import com.mcsp.truematch.data.remote.firebase.FirestoreDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.UserRepository;
+import com.mcsp.truematch.ui.auth.LanguageAdapter;
 import com.mcsp.truematch.util.LanguagesHelper;
 
 import java.util.ArrayList;

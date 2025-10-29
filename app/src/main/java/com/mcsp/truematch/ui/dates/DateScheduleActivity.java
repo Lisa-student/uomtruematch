@@ -27,10 +27,10 @@ import java.util.Map;
 
 public class DateScheduleActivity extends AppCompatActivity {
 
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String receiverId, receiverName;
     private ChatRepository chatRepository;
     private DateRepository dateRepository;
-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,7 +41,7 @@ public class DateScheduleActivity extends AppCompatActivity {
         chatRepository = new ChatRepository();
         dateRepository = new DateRepository();
 
-        receiverId   = getIntent().getStringExtra("receiverId");
+        receiverId = getIntent().getStringExtra("receiverId");
         receiverName = getIntent().getStringExtra("receiverName");
 
         TextView tvTitle = findViewById(R.id.tvScheduleTitle);
@@ -70,59 +70,49 @@ public class DateScheduleActivity extends AppCompatActivity {
                 return;
             }
 
-            dateRepository.sendInviteAndExpireOldReturnId(
-                    inviterId, receiverId, timeText, location,
-                    new DateRepository.InviteIdCallback() {
-                        @Override
-                        public void onSuccess(@NonNull String inviteDocId) {
-                            sendDateInviteChatMessage(inviterId, receiverId, inviteDocId, timeText, location);
-                        }
-                        @Override
-                        public void onError(@NonNull Exception e) {
-                            toast("Send failed: " + e.getMessage());
-                        }
-                    }
-            );
+            dateRepository.sendInviteAndExpireOldReturnId(inviterId, receiverId, timeText, location, new DateRepository.InviteIdCallback() {
+                @Override
+                public void onSuccess(@NonNull String inviteDocId) {
+                    sendDateInviteChatMessage(inviterId, receiverId, inviteDocId, timeText, location);
+                }
+
+                @Override
+                public void onError(@NonNull Exception e) {
+                    toast("Send failed: " + e.getMessage());
+                }
+            });
         });
     }
 
-    private void sendDateInviteChatMessage(@NonNull String senderId,
-                                           @NonNull String receiverId,
-                                           @NonNull String inviteDocId,
-                                           @NonNull String timeIso,
-                                           @NonNull String location) {
+    private void sendDateInviteChatMessage(@NonNull String senderId, @NonNull String receiverId, @NonNull String inviteDocId, @NonNull String timeIso, @NonNull String location) {
 
         String chatId = chatRepository.getChatId(senderId, receiverId);
         DocumentReference chatRef = db.collection("chats").document(chatId);
 
         Map<String, Object> msg = new HashMap<>();
-        msg.put("senderId",  senderId);
-        msg.put("type",      "date_invite");
-        msg.put("text",      "");
+        msg.put("senderId", senderId);
+        msg.put("type", "date_invite");
+        msg.put("text", "");
         msg.put("timestamp", Timestamp.now());
-        msg.put("inviteId",  inviteDocId);
-        msg.put("status",    "pending");  // ★ 一开始就是 pending
+        msg.put("inviteId", inviteDocId);
+        msg.put("status", "pending");  // ★ 一开始就是 pending
 
         Map<String, Object> date = new HashMap<>();
-        date.put("timeIso",  timeIso);
+        date.put("timeIso", timeIso);
         date.put("location", location);
         msg.put("date", date);
 
-        chatRef.collection("messages").add(msg)
-                .addOnSuccessListener(doc -> {
-                    Map<String, Object> chatData = new HashMap<>();
-                    chatData.put("lastMessage", "[Date invitation]");
-                    chatData.put("lastTimestamp", Timestamp.now());
-                    chatData.put("participants", Arrays.asList(senderId, receiverId));
-                    chatData.put("unreadBy", receiverId);
-                    chatRef.set(chatData, SetOptions.merge())
-                            .addOnSuccessListener(unused -> {
-                                toast("Invitation sent");
-                                finish();
-                            })
-                            .addOnFailureListener(e -> toast("Chat update failed: " + e.getMessage()));
-                })
-                .addOnFailureListener(e -> toast("Message send failed: " + e.getMessage()));
+        chatRef.collection("messages").add(msg).addOnSuccessListener(doc -> {
+            Map<String, Object> chatData = new HashMap<>();
+            chatData.put("lastMessage", "[Date invitation]");
+            chatData.put("lastTimestamp", Timestamp.now());
+            chatData.put("participants", Arrays.asList(senderId, receiverId));
+            chatData.put("unreadBy", receiverId);
+            chatRef.set(chatData, SetOptions.merge()).addOnSuccessListener(unused -> {
+                toast("Invitation sent");
+                finish();
+            }).addOnFailureListener(e -> toast("Chat update failed: " + e.getMessage()));
+        }).addOnFailureListener(e -> toast("Message send failed: " + e.getMessage()));
     }
 
     private void toast(String s) {
@@ -132,6 +122,6 @@ public class DateScheduleActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        
+
     }
 }

@@ -57,7 +57,7 @@ public class SleepTrackerService extends BaseTrackerService {
 
     @Override
     protected void performTask() {
-        Log.d("SleepTracker", "🔍 Checking for sleep patterns...");
+        log("Checking for sleep patterns...");
         advancedSleepDetection();
     }
 
@@ -77,7 +77,7 @@ public class SleepTrackerService extends BaseTrackerService {
         // Factor 2: Time of day
         boolean inSleepHours = isInSleepHours(currentHour);
 
-        Log.d("SleepTracker", "⏰ Current hour: " + currentHour +
+        log("⏰ Current hour: " + currentHour +
                 ", In sleep hours: " + inSleepHours +
                 ", Inactivity: " + formatDuration(inactivityDuration));
 
@@ -86,7 +86,7 @@ public class SleepTrackerService extends BaseTrackerService {
                 // Start tracking potential sleep
                 potentialSleepStart = lastUsage;
                 trackingPotentialSleep = true;
-                Log.d("SleepTracker", "🌙 Potential sleep started at: " +
+                log("🌙 Potential sleep started at: " +
                         new Date(potentialSleepStart) + " (" + formatDuration(inactivityDuration) + " inactivity)");
                 updateNotification("Potential sleep detected");
             } else {
@@ -103,7 +103,7 @@ public class SleepTrackerService extends BaseTrackerService {
             if (sleepDuration >= MIN_SLEEP_DURATION) {
                 confirmSleepSession(potentialSleepStart, currentTime, currentDate);
             } else {
-                Log.d("SleepTracker", "❌ Sleep session too short: " + formatDuration(sleepDuration));
+                log("X Sleep session too short: " + formatDuration(sleepDuration));
             }
             trackingPotentialSleep = false;
         } else if (!inSleepHours) {
@@ -116,7 +116,7 @@ public class SleepTrackerService extends BaseTrackerService {
         if (!currentDate.equals(lastProcessedDate)) {
             lastProcessedDate = currentDate;
             trackingPotentialSleep = false; // Reset for new day
-            Log.d("SleepTracker", "📅 New day detected: " + currentDate);
+            log("New day detected: " + currentDate);
         }
     }
 
@@ -126,11 +126,11 @@ public class SleepTrackerService extends BaseTrackerService {
     }
 
     private void confirmSleepSession(long sleepStart, long wakeTime, String date) {
-        Log.d("SleepTracker", "✅ Confirmed sleep session!");
-        Log.d("SleepTracker", "   🛌 Sleep start: " + new Date(sleepStart));
-        Log.d("SleepTracker", "   ☀️ Wake time: " + new Date(wakeTime));
-        Log.d("SleepTracker", "   ⏱️ Duration: " + formatDuration(wakeTime - sleepStart));
-        Log.d("SleepTracker", "   📅 Date: " + date);
+        log("Confirmed sleep session!");
+        log("> Sleep start: " + new Date(sleepStart));
+        log(">️ Wake time: " + new Date(wakeTime));
+        log(">️ Duration: " + formatDuration(wakeTime - sleepStart));
+        log("> Date: " + date);
 
         saveSleepTimestamp(sleepStart, date);
         updateNotification("Sleep: " + formatDurationShort(wakeTime - sleepStart));
@@ -138,7 +138,7 @@ public class SleepTrackerService extends BaseTrackerService {
 
     private void saveSleepTimestamp(long sleepTimestamp, String date) {
         if (!SessionManager.isUserLoggedIn()) {
-            Log.d("SleepTracker", "⚠️ User not logged in - skipping sleep save");
+            log("! User not logged in - skipping sleep save");
             return;
         }
 
@@ -154,11 +154,11 @@ public class SleepTrackerService extends BaseTrackerService {
         db.document(documentPath)
                 .set(sleepData)
                 .addOnSuccessListener(aVoid -> {
-                    Log.d("SleepTracker", "✅ Sleep timestamp saved to: " + documentPath);
-                    Log.d("SleepTracker", "   🕒 Sleep time: " + new Date(sleepTimestamp));
+                    log("Sleep timestamp saved to: " + documentPath);
+                    log("Sleep time: " + new Date(sleepTimestamp));
                 })
                 .addOnFailureListener(e -> {
-                    Log.e("SleepTracker", "❌ Failed to save sleep timestamp: " + e.getMessage());
+                    loge("X Failed to save sleep timestamp: ", e);
                 });
     }
 
@@ -181,7 +181,7 @@ public class SleepTrackerService extends BaseTrackerService {
             return lastUsed > 0 ? lastUsed : (endTime - 24 * 60 * 60 * 1000);
 
         } catch (Exception e) {
-            Log.e("SleepTracker", "❌ Error getting usage stats", e);
+            loge("Error getting usage stats", e);
             return System.currentTimeMillis() - 24 * 60 * 60 * 1000; // 24 hours ago as fallback
         }
     }
@@ -200,6 +200,14 @@ public class SleepTrackerService extends BaseTrackerService {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        Log.d("SleepTracker", "🔴 Sleep tracking service destroyed");
+        log("Sleep tracking service destroyed");
+    }
+
+    private void log(String message) {
+        Log.d(SharedWakeLockManager.class.getName(), message);
+    }
+
+    private void loge(String message, Exception exception) {
+        Log.e(SharedWakeLockManager.class.getName(), message, exception);
     }
 }

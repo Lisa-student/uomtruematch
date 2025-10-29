@@ -14,7 +14,6 @@ import com.mcsp.truematch.data.remote.firebase.FirebaseAuthDataSource;
 import com.mcsp.truematch.data.repository.AuthRepository;
 import com.mcsp.truematch.data.repository.SessionManager;
 import com.mcsp.truematch.service.CustomServiceManager;
-import com.mcsp.truematch.ui.ThisIsMeActivity;
 import com.mcsp.truematch.ui.discovery.DiscoveryActivity;
 
 

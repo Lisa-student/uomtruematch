@@ -35,12 +35,11 @@ public class SocialsTrackerService extends BaseTrackerService {
         put("com.linkedin.android", "linkedin");
         put("com.pinterest", "pinterest");
         put("com.reddit.frontpage", "reddit");
-        // Add more apps as needed
     }};
 
     @Override
     protected String getServiceName() {
-        return "Social Media Tracker";
+        return "SocialMediaTracker";
     }
 
     @Override
@@ -68,7 +67,7 @@ public class SocialsTrackerService extends BaseTrackerService {
     @Override
     protected void performTask() {
         updateCount++;
-        Log.d("SocialsTrackerService", "📱 Checking social media usage #" + updateCount);
+        log( "📱 Checking social media usage #" + updateCount);
         trackSocialMediaUsage();
     }
 
@@ -80,7 +79,7 @@ public class SocialsTrackerService extends BaseTrackerService {
                 UsageStatsManager.INTERVAL_DAILY, startTime, endTime);
 
         if (stats == null) {
-            Log.d("SocialsTrackerService", "❌ No usage stats available");
+            log( "No usage stats available");
             return;
         }
 
@@ -100,7 +99,7 @@ public class SocialsTrackerService extends BaseTrackerService {
                     if (timeUsed > 0) {
                         appUsageThisMinute.put(appName, timeUsed);
                         totalMinuteUsage += timeUsed;
-                        Log.d("SocialsTrackerService", "📱 " + appName + ": " + timeUsed + "s");
+                        log( "> " + appName + ": " + timeUsed + "s");
                     }
                 }
             }
@@ -111,12 +110,12 @@ public class SocialsTrackerService extends BaseTrackerService {
             if (!appUsageThisMinute.isEmpty()) {
                 updateNotification("Social media: " + totalMinuteUsage + "s used");
             } else {
-                Log.d("SocialsTrackerService", "⏭️ No social media usage in the last minute");
+                log( ">> No social media usage in the last minute");
                 updateNotification("No social media usage detected");
             }
 
         } else {
-            Log.d("SocialsTrackerService", "⚠️ User not logged in! Can't log app usage.");
+            log( "! User not logged in! Can't log app usage.");
             updateNotification("User not logged in");
         }
     }
@@ -144,18 +143,18 @@ public class SocialsTrackerService extends BaseTrackerService {
                 .update(updates)
                 .addOnFailureListener(e -> {
                     // Document doesn't exist yet, create it with ALL social media fields initialized to 0
-                    Log.d("SocialsTrackerService", "📄 Creating new daily usage document with all fields initialized to 0");
+                    log( "📄 Creating new daily usage document with all fields initialized to 0");
                     Map<String, Object> initialData = createInitialSocialMediaDocument(appUsage, totalMinuteUsage, date);
 
                     db.document(documentPath)
                             .set(initialData, SetOptions.merge())
                             .addOnSuccessListener(aVoid ->
-                                    Log.d("SocialsTrackerService", "✅ Created daily usage document with all social media fields"))
+                                    log( "Created daily usage document with all social media fields"))
                             .addOnFailureListener(error ->
-                                    Log.e("SocialsTrackerService", "❌ Failed to create document: " + error.getMessage()));
+                                    loge( "X Failed to create document: ", error));
                 })
                 .addOnSuccessListener(aVoid ->
-                        Log.d("SocialsTrackerService", "✅ Updated cumulative usage: " + totalMinuteUsage + "s"));
+                        log( "Updated cumulative usage: " + totalMinuteUsage + "s"));
     }
 
     private Map<String, Object> createInitialSocialMediaDocument(Map<String, Long> appUsage, long totalMinuteUsage, String date) {
@@ -177,7 +176,7 @@ public class SocialsTrackerService extends BaseTrackerService {
         initialData.put("lastUpdated", FieldValue.serverTimestamp());
         initialData.put("createdAt", FieldValue.serverTimestamp());
 
-        Log.d("SocialsTrackerService", "📊 Initialized document with " + socialApps.size() + " social media apps");
+        log( "Initialized document with " + socialApps.size() + " social media apps");
 
         return initialData;
     }
@@ -185,6 +184,15 @@ public class SocialsTrackerService extends BaseTrackerService {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        Log.d("SocialsTrackerService", "🔴 Social media tracking service destroyed");
+        log( "Social media tracking service destroyed");
     }
+
+    private void log(String message) {
+        Log.d(SharedWakeLockManager.class.getName(), message);
+    }
+
+    private void loge(String message, Exception exception) {
+        Log.e(SharedWakeLockManager.class.getName(), message, exception);
+    }
+    
 }
