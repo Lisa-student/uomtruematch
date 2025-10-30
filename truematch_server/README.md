@@ -45,7 +45,3 @@ It loads necessary data, runs calculations, and outputs or uploads the final res
   - `datetime`
   - `os`, `json`, etc.
 
-Install dependencies (if a requirements file exists):
-
-```bash
-pip install -r requirements.txt
