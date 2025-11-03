@@ -27,11 +27,8 @@ TrueMatch integrates multiple components across Android, Firebase, and backend s
   ```
   ./gradlew assembleDebug
   ```
-4. Run backend
-```
-cd truematch_server
-python main.py
-```
+4. Run backend:
+  The instructions that explain on how to run the backend can be found under _truematch_server/README.md_
 
 ---
 
