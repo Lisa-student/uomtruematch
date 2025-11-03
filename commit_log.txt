@@ -1,0 +1,107 @@
+651f6b7 | cleresk | 2025-11-03 | Merge remote-tracking branch 'origin/main'
+4253d90 | cleresk | 2025-11-03 | Added caching techniques!
+e23b191 | cleresk | 2025-11-03 | Revise backend run instructions in README
+5612257 | Nathan Lopes | 2025-10-31 | Update README.md
+e0ce271 | Nathan Lopes | 2025-10-31 | Create README.md
+be52885 | Nathan Lopes | 2025-10-31 | Add files via upload
+cf1e43e | Nathan Lopes | 2025-10-31 | Delete truematch_server
+63b068e | Nathan Lopes | 2025-10-31 | Create truematch_server
+fb5e7c7 | Nathan Lopes | 2025-10-31 | Delete truematch_server/deleteme.txt
+2cabada | cleresk | 2025-10-30 | Added README.md
+7806695 | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/settings.gradle.kts
+80b09bb | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/local.properties
+4c77398 | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/gradlew.bat
+7ff0176 | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/gradlew
+f276aa0 | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/gradle.properties
+6f6cefc | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/build.gradle.kts
+79b759f | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/gradle directory
+3675aff | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/app directory
+a600ed8 | Yash Aslekar | 2025-10-30 | QR code logic for later integration into the app
+581ab9f | Yash Aslekar | 2025-10-30 | Delete qr_scan_logic/app
+4a604c3 | Yash Aslekar | 2025-10-30 | Create app
+9693a80 | Yash Aslekar | 2025-10-30 | QR code logic for later integration into the app
+05787dc | cleresk | 2025-10-29 | Added yash and nathans folders
+0808285 | cleresk | 2025-10-29 | Refactoring and cleaning the project code!
+413d42a | cleresk | 2025-10-29 | Added Filter function
+ddbf2ae | cleresk | 2025-10-29 | Changed minor errors
+c992763 | Lachie-Xing | 2025-10-25 | The profile also distinguishes between null values and 0
+96fb9ec | Lachie-Xing | 2025-10-25 | Modified the visual representation of null values
+51bbfe8 | Lachie-Xing | 2025-10-25 | Added the ability to delete languages
+c0e8475 | Lachie-Xing | 2025-10-25 | Differentiate between zero and null values
+4cba097 | cleresk | 2025-10-25 | zw
+0b6df2a | Lachie-Xing | 2025-10-25 | Merge remote-tracking branch 'origin/main'
+99fa9d3 | Lachie-Xing | 2025-10-25 | change user_details page
+0e68335 | zheruiiii | 2025-10-24 | Merge remote-tracking branch 'origin/main'
+fed7a40 | zheruiiii | 2025-10-24 | Discovery page displays scores of each user
+1664559 | Lachie-Xing | 2025-10-24 | Debugging
+944caf5 | Lachie-Xing | 2025-10-24 | Debugging
+0cc3590 | Lisa-student | 2025-10-23 |  Implement profile page
+a12cb99 | cleresk | 2025-10-23 | refactored project
+8700473 | cleresk | 2025-10-23 | minor changes
+2f3ec19 | Lisa-student | 2025-10-22 |  implement Profile page ( shown the activity scores)
+a1163a8 | Lisa-student | 2025-10-22 | Add ProfileEditDescription page
+4262b52 | Lisa-student | 2025-10-22 | Add ProfileEditBirthday page
+974819f | Lisa-student | 2025-10-22 |  Add ProfileEditLanguage page, with new language list
+3bfe5cb | Lisa-student | 2025-10-22 | Add ProfileEditEmail page, it can also edit password
+d28b529 | Lisa-student | 2025-10-22 | Add ProfileEditPhoto page
+4026080 | Lisa-student | 2025-10-22 |  Add ProfileEditGender page
+9b7e76f | Lisa-student | 2025-10-22 |  Add ProfileEditName page
+5bcb7b3 | Lisa-student | 2025-10-22 | Add the ProfilePage, implement the ProfileReviewPage
+d9f9d02 | Lisa-student | 2025-10-22 | managed to retrieve prof pic from firebase
+920ffd4 | zheruiiii | 2025-10-22 | QR code check in logic
+3f398d2 | zheruiiii | 2025-10-22 | Date schedule status (Pending/Accepted) can be updated by date receiver's response
+3c23216 | zheruiiii | 2025-10-21 | DateSchedule page, date invitation sender and receiver different interface
+dca5888 | zheruiiii | 2025-10-19 | New date invitation overwrites the old invitation
+e7df18c | cleresk | 2025-10-16 | example on how to use backend to get the matching and individual scores
+50d62f7 | cleresk | 2025-10-16 | added missing services
+743c47e | zheruiiii | 2025-10-16 | Debugging
+4c84df6 | zheruiiii | 2025-10-16 | can modify the location and time of the date invitation that has been sent.
+a9d552e | zheruiiii | 2025-10-16 | Merge remote-tracking branch 'origin/main'
+e060199 | zheruiiii | 2025-10-16 | Different interface for Date senter and Date receiver
+af22ca4 | Lisa-student | 2025-10-16 | Merge branch 'main' of https://github.com/cleresk/uommcsp
+716bbb1 | Lisa-student | 2025-10-16 | Enhance ProfileActivity with gradient background and improved UI elements
+dd9f3fb | zheruiiii | 2025-10-16 | Finalize chat UI features and implement send a date function
+4e8b303 | Lisa-student | 2025-10-14 | Update profile page with enhanced UI and functionality
+c7887a7 | Lachie-Xing | 2025-10-13 | Debugging
+f3a84d6 | Lachie-Xing | 2025-10-13 | Changed the logic of user registration account in the front-end code
+05a6b6d | Lachie-Xing | 2025-10-13 | Implemented likelistpage and its related functions; modified some UI views in chatlistpage
+593801b | Lachie-Xing | 2025-10-13 | Updated the content of the user details page to display the user's distance information, social software usage and sleep status
+b2f15c8 | cleresk | 2025-10-11 | LocationTrackerService, SleepTrackerService and SocialMediaTrackerService implemented
+f54517d | Lachie-Xing | 2025-10-09 | Debugging
+091e57c | Lachie-Xing | 2025-10-09 | Debugging
+efe0228 | zheruiiii | 2025-10-07 | push missing xml file
+536c8f6 | zheruiiii | 2025-10-04 | Debugging
+2a55130 | zheruiiii | 2025-10-04 | Fix navigation bar page redirection and layout in Discovery
+2ae235d | zheruiiii | 2025-10-03 | Enable bottom Navigation bar navigates to profileActivity page
+7c33609 | Lachie-Xing | 2025-09-30 | Fixed minor code errors
+68e3ea7 | Lachie-Xing | 2025-09-30 | fix(layout): correct RecyclerView orientation attribute in activity_chat_list.xml to resolve resource compilation error; fix(layout): add missing xmlns:app in item_like_user.xml and correct RecyclerView orientation in activity_chat_list.xml
+8e4507f | Lachie-Xing | 2025-09-30 | add like list and bottom navigation to chat page
+a253e47 | Lachie-Xing | 2025-09-28 | Create a usable discovery page
+904c961 | Lachie-Xing | 2025-09-25 | test change
+a8167e5 | cleresk | 2025-09-24 | Started doing SocialMediaUsageService
+1fe35f1 | cleresk | 2025-09-24 | Implemented advanced chat functions! Finished chat! Did not debug though!
+74d18d4 | cleresk | 2025-09-24 | Implemented basic chat function
+dc5b5e0 | Lachie-Xing | 2025-09-22 | Implemented the register function
+98226c4 | Lachie-Xing | 2025-09-22 | Modify the register pages
+e74cbd3 | Lachie-Xing | 2025-09-22 | Improved the user registration screen
+38afa4d | zheruiiii | 2025-09-18 | Merge remote-tracking branch 'origin/main'
+831f129 | zheruiiii | 2025-09-18 | LoginActivity create account navigates to This is me
+62229cd | cleresk | 2025-09-18 | Added locaton serice
+d79fd9d | Lisa-student | 2025-09-18 |  implement useractrivitydetail more similar to figma
+3bca412 | Lisa-student | 2025-09-18 | implement UserDetailActivity
+250da2b | Lachie-Xing | 2025-09-15 | Add new drawable resources for login/signup pages
+83180df | Lachie-Xing | 2025-09-15 | Modified the splash screen when launching the program; Modified the UI of the login interface; Added new button colors and icons
+e330886 | cleresk | 2025-09-13 | Added fictional user to firebase. Username: k.cleres@icloud.com, password: poppers1234
+4503478 | zheruiiii | 2025-09-11 | Page_for_ThisIsMe_Gender_Photo
+c22e427 | zheruiiii | 2025-09-11 | Page_for_ThisIsMe_Gender_Photo
+9b2a77a | zheruiiii | 2025-09-11 | Page_for_ThisIsMe_Gender_Photo
+de62678 | Lisa-student | 2025-09-11 | fix wrong node name in MainActivity.java
+58c63f6 | zheruiiii | 2025-09-11 | a
+989df55 | cleresk | 2025-09-11 | Stellas changes
+8e49248 | cleresk | 2025-09-11 | gitignore
+37d2352 | cleresk | 2025-09-08 | Added template for ui and utils
+95cdf75 | cleresk | 2025-09-08 | Adde firebase support for createUser()
+9acc87a | cleresk | 2025-09-08 | Adde firebase support for createUser()
+4dcd0ee | cleresk | 2025-09-04 | Added Firebase dependencies
+2e853a3 | cleresk | 2025-09-04 | Implemented Firebase Connection
+35c3372 | cleresk | 2025-09-04 | Working empty project
