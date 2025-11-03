@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.util.Base64;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -32,6 +33,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
 
     private AuthRepository authRepository;
     private UserRepository userRepository;
+    private View logoLoadingOverlay;
     private TextView textName;
     private TextView textGender;
     private TextView textLanguages;
@@ -47,6 +49,8 @@ public class ProfileReviewActivity extends AppCompatActivity {
 
         authRepository = new AuthRepository(new FirebaseAuthDataSource());
         userRepository = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
+
+        logoLoadingOverlay = findViewById(R.id.logoLoadingOverlay);
 
         // UI Elements
         ImageButton btnBack = findViewById(R.id.btnBack);
@@ -131,11 +135,14 @@ public class ProfileReviewActivity extends AppCompatActivity {
     }
 
     private void loadUserData() {
+        showLogoLoading(true);
         FirebaseUser currentUser = authRepository.getCurrentUser();
         if (currentUser != null) {
             String userId = currentUser.getUid();
 
             userRepository.getUser(userId).addOnCompleteListener(task -> {
+                showLogoLoading(false);
+
                 if (task.isSuccessful() && task.getResult() != null) {
                     UserDto user = task.getResult();
 
@@ -189,6 +196,7 @@ public class ProfileReviewActivity extends AppCompatActivity {
                         }
                     }
                 } else {
+                    showLogoLoading(false);
                     textName.setText("Error loading");
                     textGender.setText("Error loading");
                     textLanguages.setText("Error loading");
@@ -202,6 +210,20 @@ public class ProfileReviewActivity extends AppCompatActivity {
             textLanguages.setText("Not available");
             textEmail.setText("Not available");
             textBirthDate.setText("Not available");
+        }
+    }
+
+    private void showLogoLoading(boolean show) {
+        if (logoLoadingOverlay == null) return;
+        if (show) {
+            logoLoadingOverlay.setAlpha(1f);
+            logoLoadingOverlay.setVisibility(View.VISIBLE);
+        } else {
+            logoLoadingOverlay.animate()
+                    .alpha(0f)
+                    .setDuration(300)
+                    .withEndAction(() -> logoLoadingOverlay.setVisibility(View.GONE))
+                    .start();
         }
     }
 

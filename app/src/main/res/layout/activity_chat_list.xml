@@ -127,4 +127,6 @@
         app:menu="@menu/menu_bottom_nav"
         app:labelVisibilityMode="labeled" />
 
+    <include layout="@layout/view_logo_loading" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

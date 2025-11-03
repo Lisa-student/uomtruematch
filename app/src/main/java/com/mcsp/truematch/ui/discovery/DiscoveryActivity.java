@@ -58,6 +58,7 @@ public class DiscoveryActivity extends AppCompatActivity {
     private static final String KEY_FILTER_OPTION = "filterOption";
     private final List<UserDto> userList = new ArrayList<>();
     private CircleImageView profileImage;
+    private View logoLoadingOverlay;
     private TextView textName;
     private TextView textDescription;
     private RecyclerView tagsRecyclerView;
@@ -98,6 +99,7 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        logoLoadingOverlay = findViewById(R.id.logoLoadingOverlay);
         profileImage = findViewById(R.id.profileImage);
         textName = findViewById(R.id.textName);
         textDescription = findViewById(R.id.textDescription);
@@ -124,6 +126,12 @@ public class DiscoveryActivity extends AppCompatActivity {
         tagsAdapter = new TagsAdapter();
         tagsRecyclerView.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         tagsRecyclerView.setAdapter(tagsAdapter);
+    }
+
+    private void showLogoLoading(boolean show) {
+        if (logoLoadingOverlay != null) {
+            logoLoadingOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void setupRepositories() {
@@ -242,6 +250,7 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     private void loadUsers() {
+        showLogoLoading(true); // show while fetching
         FirebaseUser me = auth.getCurrentUser();
         if (me == null) {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
@@ -294,6 +303,14 @@ public class DiscoveryActivity extends AppCompatActivity {
     }
 
     private void fetchAllMatchingScores(String myUid) {
+        if (userList.isEmpty()) {
+            showLogoLoading(false);
+            return;
+        }
+
+        final int total = userList.size();
+        final int[] done = {0};
+
         for (UserDto other : userList) {
             other.getMatchingScores(myUid).addOnSuccessListener(map -> {
                 if (map != null) {
@@ -310,16 +327,25 @@ public class DiscoveryActivity extends AppCompatActivity {
                 } else {
                     other.setMatchingScore(0.0);
                 }
+
+                done[0]++;
+                if (done[0] >= total) {
+                    showLogoLoading(false);
+                    currentUserIndex = 0;
+                    displayCurrentUser();
+                }
             }).addOnFailureListener(e -> {
                 Log.e(TAG, "Failed to fetch match score for " + other.getUserID(), e);
                 other.setMatchingScore(0.0);
-            });
-        }
 
-        // Show the first user while scores load
-        if (!userList.isEmpty()) {
-            currentUserIndex = 0;
-            displayCurrentUser();
+
+                done[0]++;
+                if (done[0] >= total) {
+                    showLogoLoading(false);
+                    currentUserIndex = 0;
+                    displayCurrentUser();
+                }
+            });
         }
     }
 

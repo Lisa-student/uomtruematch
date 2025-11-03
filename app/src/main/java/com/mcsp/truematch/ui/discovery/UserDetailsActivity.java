@@ -4,8 +4,11 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
@@ -33,7 +36,7 @@ public class UserDetailsActivity extends AppCompatActivity {
 
     private CircleImageView imgMine, imgOther;
     private ProgressBar pbMatchOverall, pbAppUsage, pbDistance, pbMobility, pbResponse, pbSleep, pbSocial;
-
+    private View logoLoadingOverlay;
     private UserRepository userRepo;
     private String currentUserId;
     private String otherUserId;
@@ -42,6 +45,7 @@ public class UserDetailsActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_details);
+        logoLoadingOverlay = findViewById(R.id.logoLoadingOverlay);
 
         userRepo = new UserRepository(new FirestoreDataSource(), new FirebaseStorageDataSource());
 
@@ -63,14 +67,27 @@ public class UserDetailsActivity extends AppCompatActivity {
         bindViews();
         hookClicks();
 
-        // 加载头像
+        showLogoLoading(true);
+
         loadAvatars();
-
-        // 加载匹配度
         loadMatchingScores();
-
-        // 加载对方画像数据（Map结构版）
         loadOtherNormalizedScores();
+
+        new Handler(Looper.getMainLooper()).postDelayed(() -> showLogoLoading(false), 2000);
+    }
+
+    private void showLogoLoading(boolean show) {
+        if (logoLoadingOverlay == null) return;
+        if (show) {
+            logoLoadingOverlay.setAlpha(1f);
+            logoLoadingOverlay.setVisibility(View.VISIBLE);
+        } else {
+            logoLoadingOverlay.animate()
+                    .alpha(0f)
+                    .setDuration(300)
+                    .withEndAction(() -> logoLoadingOverlay.setVisibility(View.GONE))
+                    .start();
+        }
     }
 
     private void bindViews() {

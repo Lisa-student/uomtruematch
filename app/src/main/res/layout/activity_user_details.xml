@@ -1,201 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="#FFF9FC">
 
-    <LinearLayout
-        android:orientation="vertical"
-        android:padding="20dp"
+    <!-- Main scrollable content -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <!-- 顶部：重叠头像（对方大、自己小，自己叠在左下） -->
-        <FrameLayout
-            android:layout_width="180dp"
-            android:layout_height="140dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="16dp">
-
-            <!-- 对方头像（大） -->
-            <de.hdodenhof.circleimageview.CircleImageView
-                android:id="@+id/imgOther"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_profile_placeholder"
-                app:civ_border_width="3dp"
-                app:civ_border_color="@android:color/white"
-                android:elevation="2dp" />
-
-            <!-- 我的头像（小，叠在左下） -->
-            <de.hdodenhof.circleimageview.CircleImageView
-                android:id="@+id/imgMine"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="bottom|start"
-                android:translationX="16dp"
-                android:translationY="-6dp"
-                android:src="@drawable/ic_profile_placeholder"
-                app:civ_border_width="3dp"
-                app:civ_border_color="@android:color/white"
-                android:elevation="6dp" />
-        </FrameLayout>
-
-        <!-- 内容卡片 -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card"
+        <LinearLayout
+            android:orientation="vertical"
+            android:padding="20dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="24dp"
-            app:cardElevation="6dp"
-            app:cardCornerRadius="18dp"
-            app:cardBackgroundColor="#F8F9FD">
+            android:layout_height="wrap_content">
 
-            <LinearLayout
-                android:orientation="vertical"
-                android:padding="18dp"
+            <!-- 顶部：重叠头像（对方大、自己小，自己叠在左下） -->
+            <FrameLayout
+                android:layout_width="180dp"
+                android:layout_height="140dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp">
+
+                <!-- 对方头像（大） -->
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/imgOther"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_profile_placeholder"
+                    app:civ_border_width="3dp"
+                    app:civ_border_color="@android:color/white"
+                    android:elevation="2dp" />
+
+                <!-- 我的头像（小，叠在左下） -->
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/imgMine"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_gravity="bottom|start"
+                    android:translationX="16dp"
+                    android:translationY="-6dp"
+                    android:src="@drawable/ic_profile_placeholder"
+                    app:civ_border_width="3dp"
+                    app:civ_border_color="@android:color/white"
+                    android:elevation="6dp" />
+            </FrameLayout>
+
+            <!-- 内容卡片 -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="24dp"
+                app:cardElevation="6dp"
+                app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="#F8F9FD">
 
-                <!-- 匹配度 -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Matching Score"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/black"
-                    android:layout_marginBottom="6dp" />
-
-                <ProgressBar
-                    android:id="@+id/pbMatchOverall"
-                    style="?android:attr/progressBarStyleHorizontal"
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:padding="18dp"
                     android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="14dp" />
+                    android:layout_height="wrap_content">
 
-                <!-- App usage -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TrueMatch Usage"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbAppUsage"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
+                    <!-- Matching Score -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Matching Score"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@android:color/black"
+                        android:layout_marginBottom="6dp" />
 
-                <!-- Response time -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Date Activity"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbResponse"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
+                    <ProgressBar
+                        android:id="@+id/pbMatchOverall"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="14dp" />
 
-                <!-- Distance walked -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Steps"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbDistance"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
+                    <!-- App usage -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="TrueMatch Usage"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbAppUsage"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="12dp" />
 
-                <!-- Mobility -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Mobility"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbMobility"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
+                    <!-- Date Activity -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Date Activity"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbResponse"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="12dp" />
 
-                <!-- Sleep -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sleep Habits"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbSleep"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="12dp" />
+                    <!-- Steps -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Steps"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbDistance"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="12dp" />
 
-                <!-- Social media usage -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Social media usage"
-                    android:textSize="15sp"
-                    android:textColor="@android:color/black" />
-                <ProgressBar
-                    android:id="@+id/pbSocial"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="@android:color/holo_blue_light"
-                    android:layout_marginBottom="8dp" />
+                    <!-- Mobility -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mobility"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbMobility"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="12dp" />
 
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
+                    <!-- Sleep -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sleep Habits"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbSleep"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="12dp" />
 
-        <!-- 返回按钮 -->
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabBack"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_gravity="start"
-            android:contentDescription="@null"
-            app:srcCompat="@drawable/ic_arrow_back_24"
-            app:backgroundTint="@color/white"
-            app:tint="@color/black" />
+                    <!-- Social media usage -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Social media usage"
+                        android:textSize="15sp"
+                        android:textColor="@android:color/black" />
+                    <ProgressBar
+                        android:id="@+id/pbSocial"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@android:color/holo_blue_light"
+                        android:layout_marginBottom="8dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-    </LinearLayout>
-</ScrollView>
+            <!-- 返回按钮 -->
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabBack"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="start"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_arrow_back_24"
+                app:backgroundTint="@color/white"
+                app:tint="@color/black" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/view_logo_loading" />
+
+</FrameLayout>

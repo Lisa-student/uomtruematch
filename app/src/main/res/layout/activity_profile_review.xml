@@ -347,6 +347,8 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
+    <include layout="@layout/view_logo_loading" />
+
     <!-- 悬浮返回按钮：永远在最上层 -->
     <ImageButton
         android:id="@+id/btnBack"

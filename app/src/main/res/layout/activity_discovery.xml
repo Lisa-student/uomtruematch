@@ -153,6 +153,7 @@
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
+    <include layout="@layout/view_logo_loading" />
     <!-- 底部导航 -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"

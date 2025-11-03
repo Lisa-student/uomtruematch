@@ -104,4 +104,6 @@
             android:backgroundTint="#F48FB1"/>
     </LinearLayout>
 
+    <include layout="@layout/view_logo_loading" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

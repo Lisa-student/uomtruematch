@@ -59,7 +59,7 @@ public class ChatListActivity extends AppCompatActivity {
         rvLikeList = findViewById(R.id.rvLikeList);
         rvLikeList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
 
-        // ✅ 点击头像：若已存在聊天线程则直进；否则先创建再进
+        //  点击头像：若已存在聊天线程则直进；否则先创建再进
         likeAdapter = new LikeListAdapter(user -> openOrCreateThreadAndChat(user.getUserID()));
         rvLikeList.setAdapter(likeAdapter);
 
@@ -89,7 +89,6 @@ public class ChatListActivity extends AppCompatActivity {
     }
 
     // —— 关键方法：打开或创建线程后进入聊天 ——
-// ChatListActivity.java
     private void openOrCreateThreadAndChat(String otherUid) {
         if (me == null || otherUid == null || otherUid.isEmpty()) {
             Toast.makeText(this, "Invalid user", Toast.LENGTH_SHORT).show();
